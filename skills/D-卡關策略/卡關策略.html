@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>考前冷靜大作戰：小布機器人情緒調節站</title>
+    <!-- 引入圓潤易讀的繁體中文字型 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================================
+           1. 全域色彩變數與基礎設定 (馬卡龍粉彩護眼色系)
+           ========================================================= */
+        :root {
+            --sky-bg: #E0F2FE;
+            --mint-bg: #DCFCE7;
+            --yellow-bg: #FEF9C3;
+            --lavender-bg: #F3E8FF;
+            --card-white: #FFFFFF;
+            --primary-blue: #0284C7;
+            --primary-blue-light: #38BDF8;
+            --primary-green: #16A34A;
+            --primary-amber: #D97706;
+            --primary-purple: #7E22CE;
+            --robot-body: #60A5FA;
+            --robot-accent: #FBBF24;
+            --text-dark: #1E293B;
+            --text-muted: #475569;
+            --shadow-soft: 0 10px 25px rgba(2, 132, 199, 0.12);
+            --shadow-btn: 0 5px 0 rgba(15, 23, 42, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+            color: var(--text-dark);
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--sky-bg) 0%, var(--mint-bg) 45%, var(--yellow-bg) 80%, var(--lavender-bg) 100%);
+            background-size: 200% 200%;
+            animation: softGradient 18s ease infinite;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 14px 14px 100px;
+            overflow-x: hidden;
+        }
+
+        @keyframes softGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* =========================================================
+           2. 頂部標題列與「勇氣徽章」收集欄
+           ========================================================= */
+        .app-header {
+            width: 100%;
+            max-width: 680px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            border: 3px solid #FFFFFF;
+            border-radius: 26px;
+            padding: 14px 18px;
+            box-shadow: var(--shadow-soft);
+            margin-bottom: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .app-title-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .app-logo {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #38BDF8, #818CF8);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            box-shadow: 0 4px 10px rgba(56, 189, 248, 0.35);
+            flex-shrink: 0;
+        }
+
+        .app-title {
+            font-size: clamp(1.15rem, 4vw, 1.45rem);
+            font-weight: 900;
+            color: #0F172A;
+            line-height: 1.25;
+        }
+
+        .app-subtitle {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .sound-btn {
+            background: #F0F9FF;
+            border: 2.5px solid #BAE6FD;
+            border-radius: 16px;
+            padding: 8px 14px;
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 900;
+            color: var(--primary-blue);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 3px 0 #BAE6FD;
+            transition: transform 0.15s;
+            flex-shrink: 0;
+        }
+
+        .sound-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #BAE6FD;
+        }
+
+        /* 勇氣徽章進度區 */
+        .badge-bar {
+            background: #FEFCE8;
+            border: 2px dashed #FDE047;
+            border-radius: 18px;
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .badge-label {
+            font-size: 0.88rem;
+            font-weight: 900;
+            color: #92400E;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .badges-list {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge-slot {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #FFFFFF;
+            border: 2px solid #E2E8F0;
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 0.78rem;
+            font-weight: 900;
+            color: #94A3B8;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .badge-slot.earned {
+            background: linear-gradient(135deg, #FEF08A, #FDE047);
+            border-color: #EAB308;
+            color: #713F12;
+            transform: scale(1.06);
+            box-shadow: 0 3px 10px rgba(234, 179, 8, 0.3);
+        }
+
+        /* =========================================================
+           3. 三大功能分頁導覽列
+           ========================================================= */
+        .nav-tabs {
+            width: 100%;
+            max-width: 680px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .tab-btn {
+            background: rgba(255, 255, 255, 0.85);
+            border: 3px solid #FFFFFF;
+            border-radius: 20px;
+            padding: 12px 8px;
+            font-family: inherit;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 5px 0 rgba(148, 163, 184, 0.25);
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .tab-btn .tab-icon {
+            font-size: 1.65rem;
+        }
+
+        .tab-btn .tab-text {
+            font-size: clamp(0.85rem, 3vw, 1rem);
+            font-weight: 900;
+            color: var(--text-muted);
+        }
+
+        .tab-btn.active {
+            background: #FFFFFF;
+            border-color: var(--primary-blue-light);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 0 #7DD3FC, 0 10px 20px rgba(56, 189, 248, 0.2);
+        }
+
+        .tab-btn.active .tab-text {
+            color: var(--primary-blue);
+        }
+
+        /* =========================================================
+           4. 主內容卡片區
+           ========================================================= */
+        .main-stage {
+            width: 100%;
+            max-width: 680px;
+            background: rgba(255, 255, 255, 0.94);
+            border: 4px solid #FFFFFF;
+            border-radius: 30px;
+            padding: 22px 20px;
+            box-shadow: var(--shadow-soft);
+            min-height: 390px;
+        }
+
+        .panel {
+            display: none;
+            animation: fadeSlideUp 0.35s ease;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .panel-header {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .panel-title {
+            font-size: clamp(1.25rem, 4.2vw, 1.55rem);
+            font-weight: 900;
+            color: #0F172A;
+            margin-bottom: 6px;
+        }
+
+        .panel-desc {
+            font-size: 0.96rem;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        /* =========================================================
+           模組 1：心情溫度計 (Mood & Worry Check-in)
+           ========================================================= */
+        .mood-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .mood-card {
+            background: #F8FAFC;
+            border: 3px solid #E2E8F0;
+            border-radius: 22px;
+            padding: 16px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mood-card:hover {
+            transform: translateY(-3px);
+            border-color: #93C5FD;
+            background: #EFF6FF;
+        }
+
+        .mood-card.selected {
+            background: #E0F2FE;
+            border-color: #0284C7;
+            transform: scale(1.04);
+            box-shadow: 0 6px 15px rgba(2, 132, 199, 0.2);
+        }
+
+        .mood-emoji {
+            font-size: 2.5rem;
+            line-height: 1.1;
+        }
+
+        .mood-label {
+            font-size: 1rem;
+            font-weight: 900;
+            color: #1E293B;
+        }
+
+        .mood-feedback-box {
+            background: linear-gradient(135deg, #F0FDF4 0%, #E0F2FE 100%);
+            border: 3px solid #86EFAC;
+            border-radius: 24px;
+            padding: 18px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 12px;
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .mood-feedback-box.show {
+            display: flex;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .buddy-reply {
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: #065F46;
+            line-height: 1.5;
+        }
+
+        /* =========================================================
+           模組 2：方塊呼吸小動畫 (Visual Box Breathing)
+           ========================================================= */
+        .breathing-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .breath-track {
+            width: 230px;
+            height: 230px;
+            border-radius: 36px;
+            background: #F0F9FF;
+            border: 4px dashed #7DD3FC;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin: 6px 0;
+        }
+
+        .breath-circle {
+            width: 125px;
+            height: 125px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #7DD3FC, #0284C7);
+            box-shadow: 0 0 25px rgba(56, 189, 248, 0.45);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            transition: transform 1s linear, background 0.6s ease;
+        }
+
+        .breath-face {
+            font-size: 2.2rem;
+            line-height: 1;
+        }
+
+        .breath-timer-num {
+            font-size: 1.65rem;
+            font-weight: 900;
+            margin-top: 2px;
+        }
+
+        .breath-instruction {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: var(--primary-blue);
+            background: #E0F2FE;
+            padding: 8px 22px;
+            border-radius: 999px;
+            min-width: 210px;
+            text-align: center;
+        }
+
+        .breath-progress {
+            font-size: 0.92rem;
+            font-weight: 900;
+            color: var(--text-muted);
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        /* =========================================================
+           模組 3：想法轉換扭蛋機 (Positive Thought Gacha)
+           ========================================================= */
+        .gacha-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .gacha-machine {
+            width: 210px;
+            background: linear-gradient(180deg, #F472B6 0%, #EC4899 100%);
+            border: 4px solid #FFFFFF;
+            border-radius: 32px 32px 22px 22px;
+            padding: 14px;
+            box-shadow: 0 10px 22px rgba(236, 72, 153, 0.25);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .gacha-dome {
+            width: 170px;
+            height: 130px;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 85px 85px 24px 24px;
+            border: 3px solid #FBCFE8;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 12px;
+            overflow: hidden;
+        }
+
+        .mini-capsule {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.12);
+        }
+
+        .gacha-machine.shaking {
+            animation: machineShake 0.55s ease-in-out;
+        }
+
+        @keyframes machineShake {
+            0%, 100% { transform: rotate(0deg); }
+            20% { transform: rotate(-6deg); }
+            40% { transform: rotate(6deg); }
+            60% { transform: rotate(-5deg); }
+            80% { transform: rotate(5deg); }
+        }
+
+        .gacha-slot {
+            width: 64px;
+            height: 34px;
+            background: #831843;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FBCFE8;
+            font-size: 0.75rem;
+            font-weight: 900;
+        }
+
+        .thought-card-container {
+            width: 100%;
+            max-width: 480px;
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .thought-card-container.show {
+            display: flex;
+        }
+
+        .thought-before {
+            background: #FEF2F2;
+            border: 2.5px solid #FECACA;
+            border-radius: 18px;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #991B1B;
+        }
+
+        .thought-after {
+            background: #ECFDF5;
+            border: 3px solid #6EE7B7;
+            border-radius: 20px;
+            padding: 16px;
+            font-size: 1.08rem;
+            font-weight: 900;
+            color: #065F46;
+            line-height: 1.5;
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.15);
+        }
+
+        /* 共用大按鈕樣式 */
+        .action-btn {
+            background: linear-gradient(180deg, #38BDF8 0%, #0284C7 100%);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 999px;
+            padding: 12px 24px;
+            font-family: inherit;
+            font-size: 1.02rem;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #0369A1, 0 8px 16px rgba(2, 132, 199, 0.25);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.15s;
+        }
+
+        .action-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #0369A1;
+        }
+
+        .action-btn.pink {
+            background: linear-gradient(180deg, #F472B6 0%, #DB2777 100%);
+            box-shadow: 0 5px 0 #9D174D, 0 8px 16px rgba(219, 39, 119, 0.28);
+        }
+
+        .action-btn.pink:active {
+            box-shadow: 0 2px 0 #9D174D;
+        }
+
+        .action-btn.green {
+            background: linear-gradient(180deg, #4ADE80 0%, #16A34A 100%);
+            box-shadow: 0 5px 0 #15803D, 0 8px 16px rgba(22, 163, 74, 0.25);
+        }
+
+        .action-btn.green:active {
+            box-shadow: 0 2px 0 #15803D;
+        }
+
+        .action-btn.secondary {
+            background: #F1F5F9;
+            color: #334155;
+            box-shadow: 0 4px 0 #CBD5E1;
+        }
+
+        .action-btn.secondary:active {
+            box-shadow: 0 1px 0 #CBD5E1;
+        }
+
+        /* =========================================================
+           5. 右下角浮動「卡關救援小布機器人」與自動發呆氣泡
+           ========================================================= */
+        .robot-dock {
+            position: fixed;
+            right: 16px;
+            bottom: 16px;
+            z-index: 40;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+            max-width: calc(100vw - 32px);
+        }
+
+        .idle-bubble {
+            background: #FFFFFF;
+            border: 3px solid #FBBF24;
+            border-radius: 22px 22px 4px 22px;
+            padding: 12px 16px;
+            font-size: 0.94rem;
+            font-weight: 900;
+            color: #78350F;
+            box-shadow: 0 10px 25px rgba(251, 191, 36, 0.35);
+            max-width: 280px;
+            cursor: pointer;
+            display: none;
+            animation: bounceIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .idle-bubble.show {
+            display: block;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.7) translateY(15px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        .robot-trigger-btn {
+            background: linear-gradient(135deg, #FEF08A 0%, #FDE047 100%);
+            border: 3.5px solid #FFFFFF;
+            border-radius: 999px;
+            padding: 8px 18px 8px 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #CA8A04, 0 12px 24px rgba(202, 138, 4, 0.3);
+            animation: gentleFloat 3s ease-in-out infinite;
+            transition: transform 0.15s;
+        }
+
+        .robot-trigger-btn:hover {
+            transform: scale(1.04);
+        }
+
+        .robot-trigger-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #CA8A04;
+        }
+
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* 純 CSS 繪製可愛「小布機器人」頭像 */
+        .css-robot {
+            width: 46px;
+            height: 46px;
+            background: #3B82F6;
+            border: 3px solid #FFFFFF;
+            border-radius: 16px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* 機器人天線 */
+        .css-robot::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            width: 4px;
+            height: 8px;
+            background: #1D4ED8;
+        }
+        .css-robot::after {
+            content: '';
+            position: absolute;
+            top: -15px;
+            width: 10px;
+            height: 10px;
+            background: #F43F5E;
+            border-radius: 50%;
+            border: 2px solid #FFFFFF;
+        }
+
+        .robot-visor {
+            width: 34px;
+            height: 20px;
+            background: #0F172A;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0 4px;
+        }
+
+        .robot-eye {
+            width: 7px;
+            height: 7px;
+            background: #38BDF8;
+            border-radius: 50%;
+            box-shadow: 0 0 6px #38BDF8;
+            animation: blinkEye 4s infinite;
+        }
+
+        @keyframes blinkEye {
+            0%, 94%, 100% { transform: scaleY(1); }
+            97% { transform: scaleY(0.1); }
+        }
+
+        .robot-mouth {
+            width: 12px;
+            height: 4px;
+            background: #FBBF24;
+            border-radius: 4px;
+            margin-top: 3px;
+        }
+
+        .robot-btn-text {
+            font-size: 0.96rem;
+            font-weight: 900;
+            color: #713F12;
+            text-align: left;
+            line-height: 1.2;
+        }
+
+        /* =========================================================
+           6. 小布機器人「選項問答救援彈窗」 (Modal)
+           ========================================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(5px);
+            z-index: 60;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+            animation: fadeIn 0.25s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .robot-modal {
+            width: 100%;
+            max-width: 500px;
+            background: #FFFFFF;
+            border: 4px solid #93C5FD;
+            border-radius: 30px;
+            padding: 22px 20px;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.3);
+            position: relative;
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 2px solid #E2E8F0;
+            background: #F8FAFC;
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: #64748B;
+            cursor: pointer;
+        }
+
+        .robot-dialog-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 16px;
+            padding-right: 34px;
+        }
+
+        .robot-speech-bubble {
+            background: #EFF6FF;
+            border: 2.5px solid #BFDBFE;
+            border-radius: 20px;
+            padding: 12px 16px;
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: #1E3A8A;
+            line-height: 1.45;
+            flex: 1;
+        }
+
+        /* 選項按鈕列表 (免打字大按鈕) */
+        .choice-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .choice-btn {
+            width: 100%;
+            text-align: left;
+            background: #F8FAFC;
+            border: 3px solid #CBD5E1;
+            border-radius: 20px;
+            padding: 14px 16px;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 900;
+            color: #0F172A;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 0 #CBD5E1;
+            transition: all 0.15s;
+        }
+
+        .choice-btn:hover {
+            background: #EFF6FF;
+            border-color: #3B82F6;
+            transform: translateY(-2px);
+        }
+
+        .choice-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #CBD5E1;
+        }
+
+        .choice-tag {
+            background: #3B82F6;
+            color: #FFFFFF;
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        /* 互動小活動區 (Grounding 3步驟 & 捏破煩惱泡泡) */
+        .mini-activity-box {
+            background: #FEFCE8;
+            border: 3px solid #FDE047;
+            border-radius: 22px;
+            padding: 16px;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .step-badge {
+            display: inline-block;
+            background: #F59E0B;
+            color: #FFFFFF;
+            font-size: 0.85rem;
+            font-weight: 900;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+
+        .step-prompt {
+            font-size: 1.12rem;
+            font-weight: 900;
+            color: #78350F;
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+
+        /* 煩惱泡泡網格 */
+        .bubbles-arena {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            padding: 8px 0;
+        }
+
+        .worry-bubble {
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            border: 3px solid #FFFFFF;
+            color: #FFFFFF;
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: inset -6px -6px 12px rgba(0,0,0,0.12), 0 6px 12px rgba(0,0,0,0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s;
+        }
+
+        .worry-bubble:hover {
+            transform: scale(1.08);
+        }
+
+        .worry-bubble.popped {
+            transform: scale(1.4);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .followup-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        /* 慶祝彩帶畫布與徽章通知提示 */
+        #celebration-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 80;
+        }
+
+        .toast-alert {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: #1E293B;
+            color: #FDE047;
+            padding: 12px 22px;
+            border-radius: 999px;
+            font-size: 1rem;
+            font-weight: 900;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+            z-index: 90;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            white-space: nowrap;
+        }
+
+        .toast-alert.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 480px) {
+            .followup-row {
+                grid-template-columns: 1fr;
+            }
+            .robot-trigger-btn {
+                padding: 8px 14px 8px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 慶祝彩帶畫布與徽章獲得提示 -->
+    <canvas id="celebration-canvas"></canvas>
+    <div id="badge-toast" class="toast-alert">🏅 恭喜獲得新勇氣徽章！</div>
+
+    <!-- =========================================================
+         頂部標題與勇氣徽章收集進度條
+         ========================================================= -->
+    <header class="app-header">
+        <div class="header-top">
+            <div class="app-title-box">
+                <div class="app-logo" aria-hidden="true">🛡️</div>
+                <div>
+                    <h1 class="app-title">考前冷靜大作戰</h1>
+                    <p class="app-subtitle">國小 4–6 年級專屬 · 心情充電小站</p>
+                </div>
+            </div>
+            <button id="sound-btn" class="sound-btn" aria-label="切換音效">
+                <span id="sound-icon">🔊</span>
+                <span id="sound-label">音效開</span>
+            </button>
+        </div>
+
+        <div class="badge-bar">
+            <span class="badge-label">🏅 勇氣徽章收集：</span>
+            <div class="badges-list">
+                <span id="badge-mood" class="badge-slot">💛 誠實小達人</span>
+                <span id="badge-breath" class="badge-slot">🌬️ 冷靜呼吸王</span>
+                <span id="badge-gacha" class="badge-slot">🔮 轉念魔法師</span>
+                <span id="badge-robot" class="badge-slot">🤖 小布好夥伴</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         三大功能模組分頁按鈕
+         ========================================================= -->
+    <nav class="nav-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="mood" role="tab" aria-selected="true">
+            <span class="tab-icon">🌡️</span>
+            <span class="tab-text">1. 心情溫度計</span>
+        </button>
+        <button class="tab-btn" data-tab="breath" role="tab" aria-selected="false">
+            <span class="tab-icon">🌬️</span>
+            <span class="tab-text">2. 方塊呼吸法</span>
+        </button>
+        <button class="tab-btn" data-tab="gacha" role="tab" aria-selected="false">
+            <span class="tab-icon">🎰</span>
+            <span class="tab-text">3. 轉念扭蛋機</span>
+        </button>
+    </nav>
+
+    <!-- =========================================================
+         主功能舞台
+         ========================================================= -->
+    <main class="main-stage">
+        <!-- 模組 1：心情溫度計 -->
+        <section id="panel-mood" class="panel active">
+            <div class="panel-header">
+                <h2 class="panel-title">現在準備考試，你心裡是什麼感覺？</h2>
+                <p class="panel-desc">點選一張最像你現在心情的卡片，每種感覺都很正常喔！</p>
+            </div>
+
+            <div class="mood-grid">
+                <button class="mood-card" data-mood="heartbeat">
+                    <span class="mood-emoji">💓</span>
+                    <span class="mood-label">心跳撲通撲通好快</span>
+                </button>
+                <button class="mood-card" data-mood="blank">
+                    <span class="mood-emoji">😶‍🌫️</span>
+                    <span class="mood-label">腦袋突然一片空白</span>
+                </button>
+                <button class="mood-card" data-mood="afraid">
+                    <span class="mood-emoji">😰</span>
+                    <span class="mood-label">怕考不好或寫不完</span>
+                </button>
+                <button class="mood-card" data-mood="sweat">
+                    <span class="mood-emoji">💦</span>
+                    <span class="mood-label">手心冒汗好緊張</span>
+                </button>
+                <button class="mood-card" data-mood="ready">
+                    <span class="mood-emoji">😊</span>
+                    <span class="mood-label">其實還好有點期待</span>
+                </button>
+            </div>
+
+            <div id="mood-feedback" class="mood-feedback-box">
+                <p id="mood-reply-text" class="buddy-reply"></p>
+                <button id="mood-next-btn" class="action-btn">試試方塊呼吸法 👉</button>
+            </div>
+        </section>
+
+        <!-- 模組 2：方塊呼吸小動畫 -->
+        <section id="panel-breath" class="panel">
+            <div class="panel-header">
+                <h2 class="panel-title">跟著泡泡一起「4-4-4-4 方塊呼吸」</h2>
+                <p class="panel-desc">完成 2 輪深呼吸，就能讓緊張的心跳慢慢穩定下來！</p>
+            </div>
+
+            <div class="breathing-stage">
+                <div class="breath-track">
+                    <div id="breath-circle" class="breath-circle">
+                        <span id="breath-face" class="breath-face">😌</span>
+                        <span id="breath-num" class="breath-timer-num">4</span>
+                    </div>
+                </div>
+
+                <div id="breath-instruction" class="breath-instruction">準備好就按開始吧！</div>
+                <div id="breath-cycle-text" class="breath-progress">已完成輪數：0 / 2 輪</div>
+
+                <div class="btn-group">
+                    <button id="breath-start-btn" class="action-btn green">▶️ 開始呼吸練習</button>
+                    <button id="breath-reset-btn" class="action-btn secondary">🔄 重新計算</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 模組 3：想法轉換扭蛋機 -->
+        <section id="panel-gacha" class="panel">
+            <div class="panel-header">
+                <h2 class="panel-title">想法轉換扭蛋機</h2>
+                <p class="panel-desc">把腦袋裡「擔心的想法」放進去，扭出一顆充滿勇氣的新想法！</p>
+            </div>
+
+            <div class="gacha-stage">
+                <div id="gacha-machine" class="gacha-machine">
+                    <div class="gacha-dome">
+                        <div class="mini-capsule" style="background: #38BDF8;"></div>
+                        <div class="mini-capsule" style="background: #FBBF24;"></div>
+                        <div class="mini-capsule" style="background: #4ADE80;"></div>
+                        <div class="mini-capsule" style="background: #A78BFA;"></div>
+                        <div class="mini-capsule" style="background: #FB7185;"></div>
+                    </div>
+                    <div class="gacha-slot">扭蛋出口</div>
+                </div>
+
+                <button id="spin-gacha-btn" class="action-btn pink">🎲 轉動勇氣扭蛋！</button>
+
+                <div id="thought-result" class="thought-card-container">
+                    <div id="thought-before" class="thought-before"></div>
+                    <div id="thought-after" class="thought-after"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =========================================================
+         右下角浮動「卡關救援小布機器人」與自動發呆氣泡
+         ========================================================= -->
+    <div class="robot-dock">
+        <div id="idle-bubble" class="idle-bubble" role="button" tabindex="0">
+            嗨！是不是有點不知道從哪裡開始？點我幫你一起想辦法！🤖✨
+        </div>
+        <button id="open-robot-btn" class="robot-trigger-btn" aria-label="開啟小布機器人小幫手">
+            <div class="css-robot" aria-hidden="true">
+                <div class="robot-visor">
+                    <span class="robot-eye"></span>
+                    <span class="robot-eye"></span>
+                </div>
+                <div class="robot-mouth"></div>
+            </div>
+            <div class="robot-btn-text">
+                我卡住了 / 需要小幫手
+            </div>
+        </button>
+    </div>
+
+    <!-- =========================================================
+         小布機器人「選項問答救援彈窗」 (100% 點擊選項，免打字)
+         ========================================================= -->
+    <div id="robot-modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="robot-modal">
+            <button id="close-robot-btn" class="modal-close" aria-label="關閉機器人視窗">✕</button>
+
+            <div class="robot-dialog-header">
+                <div class="css-robot" aria-hidden="true">
+                    <div class="robot-visor">
+                        <span class="robot-eye"></span>
+                        <span class="robot-eye"></span>
+                    </div>
+                    <div class="robot-mouth"></div>
+                </div>
+                <div id="robot-speech" class="robot-speech-bubble">
+                    嗨！我是小布機器人！告訴我你現在遇到哪一種狀況呢？
+                </div>
+            </div>
+
+            <!-- 動態切換的問答與小活動區域 -->
+            <div id="robot-body-content"></div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * =================================================================
+         * 1. Web Audio API 溫和音效系統 (無需外部音檔，支援靜音切換)
+         * =================================================================
+         */
+        class GentleSound {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+            }
+            tone(freq, type = 'sine', dur = 0.18, delay = 0, vol = 0.14) {
+                if (this.muted) return;
+                try {
+                    this.init();
+                    const t = this.ctx.currentTime + delay;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, t);
+                    gain.gain.setValueAtTime(0.001, t);
+                    gain.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + dur + 0.03);
+                } catch (e) {}
+            }
+            playTap() { this.tone(523.25, 'sine', 0.12, 0, 0.12); }
+            playPop() {
+                this.tone(420, 'sine', 0.08, 0, 0.18);
+                this.tone(780, 'triangle', 0.1, 0.03, 0.15);
+            }
+            playBreathCue(phase) {
+                if (phase === 'inhale') this.tone(392.00, 'sine', 0.45, 0, 0.1);
+                else if (phase === 'hold') this.tone(440.00, 'sine', 0.35, 0, 0.08);
+                else if (phase === 'exhale') this.tone(329.63, 'sine', 0.5, 0, 0.1);
+                else this.tone(293.66, 'sine', 0.4, 0, 0.07);
+            }
+            playBadgeWin() {
+                [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+                    this.tone(f, 'triangle', 0.28, i * 0.09, 0.15);
+                });
+            }
+        }
+        const sfx = new GentleSound();
+
+        // 音效開關按鈕
+        const soundBtn = document.getElementById('sound-btn');
+        soundBtn.addEventListener('click', () => {
+            sfx.muted = !sfx.muted;
+            document.getElementById('sound-icon').textContent = sfx.muted ? '🔇' : '🔊';
+            document.getElementById('sound-label').textContent = sfx.muted ? '已靜音' : '音效開';
+            if (!sfx.muted) sfx.playTap();
+        });
+
+        /**
+         * =================================================================
+         * 2. 勇氣徽章系統與慶祝彩帶
+         * =================================================================
+         */
+        const earnedBadges = new Set();
+        const badgeToast = document.getElementById('badge-toast');
+
+        function awardBadge(type, labelText) {
+            const slotEl = document.getElementById(`badge-${type}`);
+            if (slotEl && !earnedBadges.has(type)) {
+                earnedBadges.add(type);
+                slotEl.classList.add('earned');
+                sfx.playBadgeWin();
+                badgeToast.textContent = `🏅 獲得勇氣徽章：【${labelText}】！`;
+                badgeToast.classList.add('show');
+                launchConfetti();
+                setTimeout(() => badgeToast.classList.remove('show'), 3200);
+            }
+        }
+
+        // 彩帶特效
+        const confettiCanvas = document.getElementById('celebration-canvas');
+        const cCtx = confettiCanvas.getContext('2d');
+        let particles = [];
+        function resizeConfetti() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeConfetti);
+        resizeConfetti();
+
+        function launchConfetti() {
+            const colors = ['#38BDF8', '#FBBF24', '#4ADE80', '#F472B6', '#A78BFA'];
+            for (let i = 0; i < 65; i++) {
+                particles.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: -20 - Math.random() * 120,
+                    size: Math.random() * 8 + 6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vy: Math.random() * 3 + 2.5,
+                    vx: Math.random() * 2 - 1,
+                    rot: Math.random() * 360
+                });
+            }
+            if (particles.length <= 65) animateConfetti();
+        }
+
+        function animateConfetti() {
+            cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            particles.forEach(p => {
+                p.y += p.vy;
+                p.x += p.vx;
+                p.rot += 4;
+                cCtx.save();
+                cCtx.translate(p.x, p.y);
+                cCtx.rotate((p.rot * Math.PI) / 180);
+                cCtx.fillStyle = p.color;
+                cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+                cCtx.restore();
+            });
+            particles = particles.filter(p => p.y < confettiCanvas.height + 20);
+            if (particles.length > 0) requestAnimationFrame(animateConfetti);
+        }
+
+        /**
+         * =================================================================
+         * 3. 分頁切換邏輯
+         * =================================================================
+         */
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const panels = document.querySelectorAll('.panel');
+
+        function switchTab(tabName) {
+            sfx.playTap();
+            tabBtns.forEach(btn => {
+                const isTarget = btn.dataset.tab === tabName;
+                btn.classList.toggle('active', isTarget);
+                btn.setAttribute('aria-selected', isTarget);
+            });
+            panels.forEach(p => {
+                p.classList.toggle('active', p.id === `panel-${tabName}`);
+            });
+        }
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        /**
+         * =================================================================
+         * 4. 模組 1：心情溫度計邏輯
+         * =================================================================
+         */
+        const MOOD_RESPONSES = {
+            heartbeat: {
+                text: "心跳加快是因為大腦正在幫你『準備加油』喔！這代表你很重視這次考試，不是壞事。我們一起做 2 輪呼吸讓心跳慢下來吧！",
+                nextTab: "breath",
+                nextLabel: "去玩方塊呼吸法 👉"
+            },
+            blank: {
+                text: "考前腦袋暫時當機是很常見的！先別硬想課本內容，讓腦袋休息 30 秒，記憶就會慢慢跑回來囉！",
+                nextTab: "breath",
+                nextLabel: "先深呼吸讓腦袋開機 👉"
+            },
+            afraid: {
+                text: "擔心寫不完或考不好真的很辛苦。記住喔，考試只是檢查哪裡還需要練習，不代表你這個人好不好！去扭一顆勇氣扭蛋吧！",
+                nextTab: "gacha",
+                nextLabel: "去轉想法轉換扭蛋 👉"
+            },
+            sweat: {
+                text: "手心冒汗代表身體有點緊繃了！甩甩雙手、肩膀放輕鬆，你已經比昨天更努力了，我們一起深呼吸放鬆一下！",
+                nextTab: "breath",
+                nextLabel: "跟著泡泡深呼吸 👉"
+            },
+            ready: {
+                text: "太棒了！你保持著很棒的平常心呢！再去轉一顆勇氣扭蛋，幫自己加上滿滿的幸運能量吧！",
+                nextTab: "gacha",
+                nextLabel: "去拿幸運勇氣扭蛋 👉"
+            }
+        };
+
+        const moodCards = document.querySelectorAll('.mood-card');
+        const moodFeedbackBox = document.getElementById('mood-feedback');
+        const moodReplyText = document.getElementById('mood-reply-text');
+        const moodNextBtn = document.getElementById('mood-next-btn');
+        let recommendedTab = 'breath';
+
+        moodCards.forEach(card => {
+            card.addEventListener('click', () => {
+                sfx.playTap();
+                moodCards.forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+
+                const info = MOOD_RESPONSES[card.dataset.mood];
+                moodReplyText.textContent = info.text;
+                moodNextBtn.textContent = info.nextLabel;
+                recommendedTab = info.nextTab;
+                moodFeedbackBox.classList.add('show');
+
+                awardBadge('mood', '誠實小達人');
+            });
+        });
+
+        moodNextBtn.addEventListener('click', () => switchTab(recommendedTab));
+
+        /**
+         * =================================================================
+         * 5. 模組 2：方塊呼吸小動畫 (4-4-4-4 秒循環)
+         * =================================================================
+         */
+        const BREATH_PHASES = [
+            { key: 'inhale', label: '鼻子慢慢吸氣...', face: '😮', scale: 1.55, color: 'radial-gradient(circle at 30% 30%, #7DD3FC, #0284C7)' },
+            { key: 'hold',   label: '輕輕憋氣留住...', face: '😊', scale: 1.55, color: 'radial-gradient(circle at 30% 30%, #A78BFA, #6D28D9)' },
+            { key: 'exhale', label: '嘴巴慢慢吐氣...', face: '😙', scale: 0.95, color: 'radial-gradient(circle at 30% 30%, #6EE7B7, #059669)' },
+            { key: 'rest',   label: '肩膀放鬆休息...', face: '😌', scale: 0.95, color: 'radial-gradient(circle at 30% 30%, #FDE047, #D97706)' }
+        ];
+
+        let breathTimer = null;
+        let isBreathing = false;
+        let phaseIndex = 0;
+        let secLeft = 4;
+        let completedCycles = 0;
+
+        const breathCircle = document.getElementById('breath-circle');
+        const breathFace = document.getElementById('breath-face');
+        const breathNum = document.getElementById('breath-num');
+        const breathInstruction = document.getElementById('breath-instruction');
+        const breathCycleText = document.getElementById('breath-cycle-text');
+        const breathStartBtn = document.getElementById('breath-start-btn');
+        const breathResetBtn = document.getElementById('breath-reset-btn');
+
+        function renderBreathStep() {
+            const p = BREATH_PHASES[phaseIndex];
+            breathInstruction.textContent = p.label;
+            breathFace.textContent = p.face;
+            breathNum.textContent = secLeft;
+            breathCircle.style.transform = `scale(${p.scale})`;
+            breathCircle.style.background = p.color;
+        }
+
+        function startBreathing() {
+            if (isBreathing) {
+                // 暫停
+                clearInterval(breathTimer);
+                isBreathing = false;
+                breathStartBtn.textContent = '▶️ 繼續呼吸練習';
+                breathInstruction.textContent = '已暫停，隨時可以繼續喔！';
+                return;
+            }
+            isBreathing = true;
+            breathStartBtn.textContent = '⏸️ 暫停練習';
+            if (secLeft === 4) sfx.playBreathCue(BREATH_PHASES[phaseIndex].key);
+            renderBreathStep();
+
+            breathTimer = setInterval(() => {
+                secLeft--;
+                if (secLeft >= 1) {
+                    breathNum.textContent = secLeft;
+                } else {
+                    secLeft = 4;
+                    phaseIndex++;
+                    if (phaseIndex >= BREATH_PHASES.length) {
+                        phaseIndex = 0;
+                        completedCycles++;
+                        breathCycleText.textContent = `已完成輪數：${completedCycles} / 2 輪`;
+                        if (completedCycles >= 2) {
+                            awardBadge('breath', '冷靜呼吸王');
+                        }
+                    }
+                    sfx.playBreathCue(BREATH_PHASES[phaseIndex].key);
+                    renderBreathStep();
+                }
+            }, 1000);
+        }
+
+        function resetBreathing() {
+            clearInterval(breathTimer);
+            isBreathing = false;
+            phaseIndex = 0;
+            secLeft = 4;
+            completedCycles = 0;
+            breathStartBtn.textContent = '▶️ 開始呼吸練習';
+            breathInstruction.textContent = '準備好就按開始吧！';
+            breathFace.textContent = '😌';
+            breathNum.textContent = '4';
+            breathCircle.style.transform = 'scale(1)';
+            breathCircle.style.background = 'radial-gradient(circle at 30% 30%, #7DD3FC, #0284C7)';
+            breathCycleText.textContent = '已完成輪數：0 / 2 輪';
+        }
+
+        breathStartBtn.addEventListener('click', startBreathing);
+        breathResetBtn.addEventListener('click', () => {
+            sfx.playTap();
+            resetBreathing();
+        });
+
+        /**
+         * =================================================================
+         * 6. 模組 3：想法轉換扭蛋機
+         * =================================================================
+         */
+        const GACHA_THOUGHTS = [
+            {
+                before: "😰 擔心的想法：「完蛋了，這題我好像不會寫，一定會考很差...」",
+                after: "✨ 勇氣新想法：「沒關係！先跳過把會寫的分數拿穩，等一下冷靜後再回來想！」"
+            },
+            {
+                before: "😰 擔心的想法：「別人都寫得好快，只有我還在想，我是不是很笨？」",
+                after: "✨ 勇氣新想法：「每個人思考速度不同，慢慢看清楚題目才不會粗心寫錯！」"
+            },
+            {
+                before: "😰 擔心的想法：「如果考不好，回家一定會被罵死怎麼辦？」",
+                after: "✨ 勇氣新想法：「我現在能做的就是把會的題目寫好，只要盡力了就很棒！」"
+            },
+            {
+                before: "😰 擔心的想法：「我昨天複習的東西好像全部忘光光了！」",
+                after: "✨ 勇氣新想法：「知識都好好存在腦袋裡，深呼吸一口氣，看到題目就會想起來！」"
+            },
+            {
+                before: "😰 擔心的想法：「時間快到了，我的心臟跳得好快好難受！」",
+                after: "✨ 勇氣新想法：「這只是身體在幫我加油，深呼吸 3 秒鐘，我可以穩穩完成！」"
+            }
+        ];
+
+        let lastGachaIdx = -1;
+        const gachaMachine = document.getElementById('gacha-machine');
+        const spinGachaBtn = document.getElementById('spin-gacha-btn');
+        const thoughtResult = document.getElementById('thought-result');
+        const thoughtBefore = document.getElementById('thought-before');
+        const thoughtAfter = document.getElementById('thought-after');
+
+        spinGachaBtn.addEventListener('click', () => {
+            sfx.playPop();
+            gachaMachine.classList.remove('shaking');
+            void gachaMachine.offsetWidth;
+            gachaMachine.classList.add('shaking');
+
+            let idx;
+            do {
+                idx = Math.floor(Math.random() * GACHA_THOUGHTS.length);
+            } while (idx === lastGachaIdx);
+            lastGachaIdx = idx;
+
+            setTimeout(() => {
+                thoughtBefore.textContent = GACHA_THOUGHTS[idx].before;
+                thoughtAfter.textContent = GACHA_THOUGHTS[idx].after;
+                thoughtResult.classList.remove('show');
+                void thoughtResult.offsetWidth;
+                thoughtResult.classList.add('show');
+                awardBadge('gacha', '轉念魔法師');
+            }, 450);
+        });
+
+        /**
+         * =================================================================
+         * 7. 卡關救援「小布機器人」：15 秒自動發呆偵測 + 純選項問答流
+         * =================================================================
+         */
+        const robotBackdrop = document.getElementById('robot-modal-backdrop');
+        const robotSpeech = document.getElementById('robot-speech');
+        const robotBody = document.getElementById('robot-body-content');
+        const openRobotBtn = document.getElementById('open-robot-btn');
+        const closeRobotBtn = document.getElementById('close-robot-btn');
+        const idleBubble = document.getElementById('idle-bubble');
+
+        let idleSeconds = 0;
+        let isRobotOpen = false;
+
+        // 任何點擊互動皆重置 15 秒發呆計時器
+        function resetIdleTimer() {
+            idleSeconds = 0;
+            idleBubble.classList.remove('show');
+        }
+        ['click', 'touchstart', 'keydown'].forEach(evt => {
+            document.addEventListener(evt, resetIdleTimer, { passive: true });
+        });
+
+        // 每秒檢查是否停留超過 15 秒未操作
+        setInterval(() => {
+            if (isRobotOpen || isBreathing) return;
+            idleSeconds++;
+            if (idleSeconds === 15) {
+                idleBubble.classList.add('show');
+                sfx.playTap();
+            }
+        }, 1000);
+
+        idleBubble.addEventListener('click', openRobotModal);
+        openRobotBtn.addEventListener('click', openRobotModal);
+        closeRobotBtn.addEventListener('click', closeRobotModal);
+
+        function openRobotModal() {
+            sfx.playTap();
+            isRobotOpen = true;
+            idleBubble.classList.remove('show');
+            robotBackdrop.classList.add('open');
+            renderRobotLevel1();
+        }
+
+        function closeRobotModal() {
+            sfx.playTap();
+            isRobotOpen = false;
+            robotBackdrop.classList.remove('open');
+            resetIdleTimer();
+        }
+
+        // Level 1：識別卡關點 (A / B / C 大按鈕選項)
+        function renderRobotLevel1() {
+            robotSpeech.textContent = "嗨！我是小布！別擔心，告訴我你現在遇到哪一種狀況呢？";
+            robotBody.innerHTML = `
+                <div class="choice-list">
+                    <button class="choice-btn" id="opt-a">
+                        <span class="choice-tag">A</span>
+                        <span>我現在太緊張了，不知道選哪一個工具</span>
+                    </button>
+                    <button class="choice-btn" id="opt-b">
+                        <span class="choice-tag">B</span>
+                        <span>我做了練習，但心裡還是好慌、腦袋空白</span>
+                    </button>
+                    <button class="choice-btn" id="opt-c">
+                        <span class="choice-tag">C</span>
+                        <span>我看不懂步驟，或覺得這個方法不適合我</span>
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('opt-a').addEventListener('click', handleOptionA);
+            document.getElementById('opt-b').addEventListener('click', handleOptionB);
+            document.getElementById('opt-c').addEventListener('click', handleOptionC);
+        }
+
+        // 選項 A：引導至方塊呼吸並一鍵自動啟動
+        function handleOptionA() {
+            sfx.playTap();
+            robotSpeech.textContent = "交給我！緊張時不用自己選，小布直接帶你跟泡泡一起深呼吸 30 秒！";
+            robotBody.innerHTML = `
+                <div class="mini-activity-box">
+                    <div class="step-badge">小布推薦第一招</div>
+                    <p class="step-prompt">只要跟著藍色泡泡『吸氣 4 秒、吐氣 4 秒』，心跳就會慢慢變穩喔！</p>
+                    <button id="jump-breath-btn" class="action-btn green" style="width:100%; justify-content:center;">
+                        🚀 帶我去玩方塊呼吸！
+                    </button>
+                </div>
+                ${getFollowUpHTML()}
+            `;
+
+            document.getElementById('jump-breath-btn').addEventListener('click', () => {
+                closeRobotModal();
+                switchTab('breath');
+                resetBreathing();
+                startBreathing();
+                awardBadge('robot', '小布好夥伴');
+            });
+            bindFollowUpEvents();
+        }
+
+        // 選項 B：內嵌「3 步驟感官著陸 (Grounding)」安定小遊戲
+        function handleOptionB() {
+            sfx.playTap();
+            const steps = [
+                { badge: "第 1 關 · 眼睛看一看", prompt: "轉頭找找看身邊『3 個藍色的東西』，找到了就點下面按鈕！" },
+                { badge: "第 2 關 · 雙手摸一摸", prompt: "深呼吸，用雙手摸摸看你的『桌子或衣服』感覺一下它的溫度！" },
+                { badge: "第 3 關 · 心裡說一句", prompt: "在心裡悄悄對自己說：『我已經準備好了，我可以慢慢來！』" }
+            ];
+            let currentStep = 0;
+
+            function renderGroundingStep() {
+                if (currentStep < steps.length) {
+                    robotSpeech.textContent = "腦袋空白時，我們一起把注意力拉回現在的教室裡！";
+                    robotBody.innerHTML = `
+                        <div class="mini-activity-box">
+                            <div class="step-badge">${steps[currentStep].badge}</div>
+                            <p class="step-prompt">${steps[currentStep].prompt}</p>
+                            <button id="grounding-next-btn" class="action-btn" style="width:100%; justify-content:center;">
+                                ✅ 我做到了！下一步
+                            </button>
+                        </div>
+                    `;
+                    document.getElementById('grounding-next-btn').addEventListener('click', () => {
+                        sfx.playPop();
+                        currentStep++;
+                        renderGroundingStep();
+                    });
+                } else {
+                    robotSpeech.textContent = "太棒了！你成功完成 3 關安定小任務，頭腦是不是清楚多啦？";
+                    robotBody.innerHTML = `
+                        <div class="mini-activity-box">
+                            <div class="step-badge">🎉 任務完成</div>
+                            <p class="step-prompt">你超棒的！小布送你一枚勇氣徽章，現在感覺怎麼樣呢？</p>
+                        </div>
+                        ${getFollowUpHTML()}
+                    `;
+                    awardBadge('robot', '小布好夥伴');
+                    bindFollowUpEvents();
+                }
+            }
+            renderGroundingStep();
+        }
+
+        // 選項 C：內嵌無腦舒壓「捏破煩惱泡泡！」小遊戲
+        function handleOptionC() {
+            sfx.playTap();
+            const worryWords = ["緊張", "怕寫錯", "好難喔", "心慌慌", "時間不夠", "腦袋空白", "手冒汗", "好煩喔", "壓力大", "怕考差"];
+            const bubbleColors = ["#38BDF8", "#F472B6", "#FBBF24", "#4ADE80", "#A78BFA"];
+            let poppedCount = 0;
+
+            robotSpeech.textContent = "不想看文字也沒關係！快用手指把這些『煩惱泡泡』全部戳破吧！";
+            robotBody.innerHTML = `
+                <div class="mini-activity-box">
+                    <div class="step-badge" id="bubble-counter">已消滅煩惱：0 / 10 個</div>
+                    <div class="bubbles-arena" id="bubbles-arena">
+                        ${worryWords.map((word, i) => `
+                            <button class="worry-bubble" style="background: ${bubbleColors[i % bubbleColors.length]};">
+                                ${word}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+                ${getFollowUpHTML()}
+            `;
+
+            const bubbles = robotBody.querySelectorAll('.worry-bubble');
+            const counterEl = document.getElementById('bubble-counter');
+
+            bubbles.forEach(b => {
+                b.addEventListener('click', () => {
+                    if (b.classList.contains('popped')) return;
+                    b.classList.add('popped');
+                    sfx.playPop();
+                    poppedCount++;
+                    counterEl.textContent = `已消滅煩惱：${poppedCount} / 10 個`;
+
+                    if (poppedCount === worryWords.length) {
+                        counterEl.textContent = "🎊 煩惱全部被你消滅光光啦！";
+                        robotSpeech.textContent = "哇！10 個煩惱泡泡都被你捏破了，心情有沒有輕鬆很多？";
+                        awardBadge('robot', '小布好夥伴');
+                    }
+                });
+            });
+
+            bindFollowUpEvents();
+        }
+
+        // Level 2：後續狀態確認按鈕 (好多了 / 還是有點卡)
+        function getFollowUpHTML() {
+            return `
+                <div class="followup-row">
+                    <button id="followup-good-btn" class="action-btn green" style="justify-content:center;">
+                        好多了，繼續挑戰！✨
+                    </button>
+                    <button id="followup-retry-btn" class="action-btn secondary" style="justify-content:center;">
+                        還是有點卡，換一招 🔄
+                    </button>
+                </div>
+            `;
+        }
+
+        function bindFollowUpEvents() {
+            const goodBtn = document.getElementById('followup-good-btn');
+            const retryBtn = document.getElementById('followup-retry-btn');
+
+            if (goodBtn) {
+                goodBtn.addEventListener('click', () => {
+                    awardBadge('robot', '小布好夥伴');
+                    launchConfetti();
+                    closeRobotModal();
+                });
+            }
+            if (retryBtn) {
+                retryBtn.addEventListener('click', () => {
+                    sfx.playTap();
+                    renderRobotLevel1();
+                });
+            }
+        }
+    </script>
+</body>
+</html>
