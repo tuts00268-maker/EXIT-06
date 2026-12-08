@@ -38,9 +38,13 @@ $$("nav button").forEach((b) => b.onclick = () => {
   if (b.dataset.page === "teacher") renderTeacher();
 });
 
+const hasPre = () => Boolean(state.pre.mood && state.pre.intensity);
+
 let step = 1;
 function go(n) {
   step = n;
+  // 從機器人直接進來充電時，可能還沒選心情
+  $("#go-after").textContent = hasPre() ? "充好了，再打卡 →" : "先說說現在的心情 →";
   $$(".step").forEach((s) => s.hidden = +s.dataset.step !== n);
   $$("#steps li").forEach((li, i) => li.classList.toggle("on", i < n));
   stopBreathing();
@@ -222,7 +226,8 @@ const THOUGHTS = [
 $("#gacha").onclick = () => { $("#thought").hidden = false; $("#thought").textContent = pick(THOUGHTS); };
 
 // ---- E：前後對照 ----
-$("#go-after").onclick = () => go(3);
+// 沒有充電前心情就無法對照，先回第一步補選
+$("#go-after").onclick = () => go(hasPre() ? 3 : 1);
 
 function compare({ pre, post }) {
   if (pre.mood === post.mood) {
