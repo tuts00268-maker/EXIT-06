@@ -1,0 +1,733 @@
+:root {
+  --bg-page: #fffaf3;
+  --bg-card: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --border-soft: #e2e8f0;
+  --primary: #f97316;
+  --primary-dark: #ea580c;
+  --primary-soft: #ffedd5;
+  --blue: #0284c7;
+  --blue-soft: #e0f2fe;
+  --green: #059669;
+  --green-soft: #d1fae5;
+  --purple: #7c3aed;
+  --purple-soft: #f3e8ff;
+  --red: #dc2626;
+  --red-soft: #fef2f2;
+  --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 10px 24px rgba(15, 23, 42, 0.08);
+  --radius-lg: 20px;
+  --radius-md: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+  background: linear-gradient(180deg, #fff7ed 0%, #f8fafc 45%, #f0f9ff 100%);
+  color: var(--text-main);
+  line-height: 1.65;
+  min-height: 100vh;
+}
+
+.app-shell {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+/* 頂部標題區 */
+.hero-header {
+  background: linear-gradient(135deg, #fffbeb 0%, #fff1f2 100%);
+  border: 2px solid #fed7aa;
+  border-radius: var(--radius-lg);
+  padding: 24px 24px 20px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 24px;
+}
+
+.hero-badge {
+  display: inline-block;
+  background: #ffffff;
+  border: 1.5px solid #fdba74;
+  color: #c2410c;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 4px 14px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.hero-header h1 {
+  margin: 0 0 8px;
+  font-size: 1.85rem;
+  color: #0f172a;
+}
+
+.hero-subtitle {
+  margin: 0 auto 18px;
+  max-width: 680px;
+  color: #475569;
+  font-size: 1rem;
+}
+
+.step-indicator {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.step-pill {
+  background: #ffffff;
+  border: 1.5px solid var(--border-soft);
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  transition: all 0.2s ease;
+}
+
+.step-pill.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(249, 115, 22, 0.3);
+}
+
+.step-pill.done {
+  background: var(--green-soft);
+  border-color: #6ee7b7;
+  color: #065f46;
+}
+
+.step-arrow {
+  color: #94a3b8;
+  font-weight: 700;
+}
+
+/* 卡片共用 */
+.main-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.step-card-group {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-md);
+}
+
+.card-header {
+  margin-bottom: 18px;
+}
+
+.step-tag {
+  display: inline-block;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 0.82rem;
+  font-weight: 800;
+  padding: 3px 11px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.card-header h2 {
+  margin: 0 0 6px;
+  font-size: 1.38rem;
+  color: #0f172a;
+}
+
+.card-desc {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+
+.form-group {
+  margin-bottom: 22px;
+}
+
+.group-label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 1.04rem;
+  margin-bottom: 12px;
+  color: #1e293b;
+}
+
+.intensity-readout {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--primary-dark);
+  background: var(--primary-soft);
+  padding: 3px 12px;
+  border-radius: 999px;
+}
+
+/* 心情選擇卡片 */
+.mood-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mood-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 8px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border-soft);
+  background: #f8fafc;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.mood-btn:hover {
+  transform: translateY(-2px);
+  border-color: #94a3b8;
+}
+
+.mood-btn.selected {
+  border-color: var(--primary);
+  background: #fff7ed;
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+}
+
+.mood-emoji {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.mood-name {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.mood-valence {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* 1~5 顆電池選擇器 */
+.battery-picker {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.battery-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 12px 6px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border-soft);
+  background: #f8fafc;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s ease;
+}
+
+.battery-btn.lit {
+  background: #fefce8;
+  border-color: #facc15;
+}
+
+.battery-btn.selected {
+  background: #fef9c3;
+  border-color: #eab308;
+  box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.24);
+}
+
+.battery-icon {
+  font-size: 1.45rem;
+}
+
+.battery-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+/* 充電工具選擇卡片 */
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tool-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  text-align: left;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border-soft);
+  background: #f8fafc;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s ease;
+}
+
+.tool-btn:hover {
+  transform: translateY(-2px);
+  border-color: #38bdf8;
+}
+
+.tool-btn.selected {
+  border-color: var(--blue);
+  background: #f0f9ff;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2);
+}
+
+.tool-icon {
+  font-size: 1.8rem;
+}
+
+.tool-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.tool-desc {
+  font-size: 0.86rem;
+  color: #475569;
+}
+
+/* 按鈕 */
+.card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.card-actions.space-between {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn {
+  border: none;
+  border-radius: 12px;
+  padding: 12px 22px;
+  font-size: 1rem;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-dark);
+}
+
+.btn-secondary {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1.5px solid #cbd5e1;
+}
+
+.btn-secondary:hover {
+  background: #e2e8f0;
+}
+
+.btn-danger-outline {
+  background: #ffffff;
+  color: var(--red);
+  border: 1.5px solid #fca5a5;
+  padding: 8px 14px;
+  font-size: 0.88rem;
+}
+
+.btn-danger-outline:hover {
+  background: var(--red-soft);
+}
+
+/* 步驟 2：充電活動互動舞台 */
+.activity-stage {
+  background: linear-gradient(135deg, #f0f9ff 0%, #fff7ed 100%);
+  border: 2px dashed #bae6fd;
+  border-radius: var(--radius-md);
+  padding: 26px 20px;
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.breathing-circle-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.breathing-circle {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #bae6fd 0%, #38bdf8 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #0c4a6e;
+  font-size: 1.2rem;
+  font-weight: 900;
+  box-shadow: 0 0 0 12px rgba(56, 189, 248, 0.2);
+  transition: transform 3.5s ease-in-out, background 1s ease;
+}
+
+.breathing-circle.inhale {
+  transform: scale(1.24);
+}
+
+.breathing-circle.hold {
+  transform: scale(1.24);
+  background: radial-gradient(circle, #fde68a 0%, #f59e0b 100%);
+  color: #78350f;
+}
+
+.breathing-circle.exhale {
+  transform: scale(0.92);
+  background: radial-gradient(circle, #bbf7d0 0%, #34d399 100%);
+  color: #064e3b;
+}
+
+.quote-box {
+  background: #ffffff;
+  border: 2px solid #fed7aa;
+  border-radius: var(--radius-md);
+  padding: 20px;
+  max-width: 560px;
+  margin: 0 auto 14px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.strategy-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.strategy-card {
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  border-radius: var(--radius-md);
+  padding: 16px 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.strategy-card.picked {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+.inline-badge {
+  background: var(--primary-soft);
+  color: #9a3412;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+/* 步驟 4：圖表與分析 */
+.chart-wrapper {
+  background: #f8fafc;
+  border: 1.5px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  overflow-x: auto;
+  display: flex;
+  justify-content: center;
+}
+
+.chart-wrapper canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+.analysis-box {
+  margin-top: 16px;
+  background: #f8fafc;
+  border-left: 5px solid var(--blue);
+  border-radius: 10px;
+  padding: 14px 18px;
+}
+
+.analysis-box h3 {
+  margin: 0 0 6px;
+  font-size: 1.08rem;
+  color: #0f172a;
+}
+
+.analysis-box p {
+  margin: 4px 0;
+  color: #334155;
+}
+
+.feedback-card {
+  border-color: #fed7aa;
+  background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+}
+
+.feedback-content {
+  font-size: 1.06rem;
+  color: #1e293b;
+  background: #ffffff;
+  border: 1.5px solid #fde68a;
+  border-radius: var(--radius-md);
+  padding: 18px;
+}
+
+.feedback-content p {
+  margin: 0 0 10px;
+}
+
+.feedback-content p:last-child {
+  margin-bottom: 0;
+}
+
+.safety-notice {
+  margin-top: 14px;
+  background: #f0fdf4;
+  border: 1.5px solid #bbf7d0;
+  color: #166534;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 0.92rem;
+}
+
+/* 動態系統動力學 SVG */
+.cld-disclaimer {
+  background: #fff7ed;
+  border: 1.5px solid #fdba74;
+  color: #9a3412;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 0.92rem;
+  margin-bottom: 16px;
+}
+
+.cld-disclaimer a {
+  color: #c2410c;
+  font-weight: 700;
+}
+
+.cld-svg-container {
+  background: #f8fafc;
+  border: 1.5px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  overflow-x: auto;
+}
+
+.cld-svg-container svg {
+  width: 100%;
+  min-width: 720px;
+  height: auto;
+  display: block;
+}
+
+.cld-dim {
+  opacity: 0.28;
+  transition: opacity 0.25s ease;
+}
+
+.cld-active {
+  opacity: 1;
+  transition: opacity 0.25s ease;
+}
+
+.cld-pulse {
+  filter: drop-shadow(0 0 8px rgba(2, 132, 199, 0.45));
+}
+
+.cld-narrative {
+  margin-top: 16px;
+  background: #f8fafc;
+  border: 1.5px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  font-size: 0.96rem;
+}
+
+.cld-narrative ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.cld-narrative li {
+  margin-bottom: 6px;
+}
+
+/* 歷史紀錄 */
+.history-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.history-header h2 {
+  margin: 0 0 4px;
+  font-size: 1.25rem;
+}
+
+.history-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.count-badge {
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-weight: 800;
+  font-size: 0.88rem;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.history-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: #f8fafc;
+  border: 1.5px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 0.94rem;
+}
+
+.history-meta {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.history-tag {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.history-tag.calm {
+  background: var(--green-soft);
+  color: #065f46;
+}
+
+.history-tag.keep {
+  background: var(--primary-soft);
+  color: #9a3412;
+}
+
+.empty-hint {
+  margin: 0;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 16px;
+}
+
+/* 預留串接介面卡片 */
+.bridge-card {
+  padding: 16px 20px;
+}
+
+.bridge-summary {
+  cursor: pointer;
+  font-weight: 800;
+  color: #334155;
+}
+
+.bridge-body {
+  margin-top: 12px;
+  font-size: 0.92rem;
+  color: #475569;
+}
+
+.bridge-status-list {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.app-footer {
+  text-align: center;
+  margin-top: 28px;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+@media (max-width: 720px) {
+  .mood-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .battery-picker {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .tool-grid,
+  .strategy-cards {
+    grid-template-columns: 1fr;
+  }
+}

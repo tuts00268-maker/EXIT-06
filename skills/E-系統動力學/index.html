@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚡ 考前充電站 — 充電前後對照與系統動力學分析</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部導覽列 -->
+    <header class="hero-header">
+      <div class="hero-badge">國小 4–6 年級情緒覺察工具・工作 E：系統動力學</div>
+      <h1>⚡ 考前充電站：充電前後對照</h1>
+      <p class="hero-subtitle">
+        考試前心跳好快、寫作業卡住好煩躁嗎？先幫現在的心情拍張照，選一個充電小工具，再看看自己充完電後的變化吧！
+      </p>
+      <nav class="step-indicator" aria-label="使用步驟">
+        <div class="step-pill active" data-step-pill="1">1. 充電前打卡</div>
+        <div class="step-arrow">➔</div>
+        <div class="step-pill" data-step-pill="2">2. 充電活動</div>
+        <div class="step-arrow">➔</div>
+        <div class="step-pill" data-step-pill="3">3. 充電後打卡</div>
+        <div class="step-arrow">➔</div>
+        <div class="step-pill" data-step-pill="4">4. 對照與因果圖</div>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <!-- ==================== 步驟 1：充電前心情打卡 ==================== -->
+      <section id="step-1" class="card step-card active" aria-labelledby="step1-title">
+        <div class="card-header">
+          <span class="step-tag">步驟 1 / 4</span>
+          <h2 id="step1-title">充電前，你現在的心情是什麼呢？</h2>
+          <p class="card-desc">不用想太多，選一個最像現在感受的表情，再點選電量強弱。</p>
+        </div>
+
+        <div class="form-group">
+          <label class="group-label">選擇現在的心情：</label>
+          <div id="pre-mood-grid" class="mood-grid" role="radiogroup" aria-label="充電前心情"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="group-label">
+            這份心情有多強烈？（1～5 顆電池）
+            <span id="pre-intensity-text" class="intensity-readout">請點選電池</span>
+          </label>
+          <div id="pre-battery-picker" class="battery-picker" role="radiogroup" aria-label="充電前情緒強度"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="group-label">選一個想試試看的充電工具：</label>
+          <div id="tool-grid" class="tool-grid" role="radiogroup" aria-label="選擇充電活動"></div>
+        </div>
+
+        <div class="card-actions">
+          <button id="btn-to-step2" class="btn btn-primary" type="button" disabled>
+            開始充電 ⚡
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== 步驟 2：充電活動體驗區 ==================== -->
+      <section id="step-2" class="card step-card" aria-labelledby="step2-title" hidden>
+        <div class="card-header">
+          <span class="step-tag">步驟 2 / 4</span>
+          <h2 id="step2-title">正在進行充電：<span id="active-tool-name">呼吸泡泡</span></h2>
+          <p id="active-tool-desc" class="card-desc"></p>
+        </div>
+
+        <div id="tool-activity-stage" class="activity-stage">
+          <!-- 由 recharge.js 動態渲染對應工具的迷你互動介面 -->
+        </div>
+
+        <div class="card-actions space-between">
+          <button id="btn-back-step1" class="btn btn-secondary" type="button">← 重新選擇</button>
+          <button id="btn-to-step3" class="btn btn-primary" type="button">
+            我充完電了，去打卡 ➔
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== 步驟 3：充電後心情打卡 ==================== -->
+      <section id="step-3" class="card step-card" aria-labelledby="step3-title" hidden>
+        <div class="card-header">
+          <span class="step-tag">步驟 3 / 4</span>
+          <h2 id="step3-title">充完電後，現在的心情如何？</h2>
+          <p class="card-desc">
+            剛才充電前你選了 <strong id="pre-summary-badge" class="inline-badge"></strong>，現在再感受一下身體和心裡的感覺吧！
+          </p>
+        </div>
+
+        <div class="form-group">
+          <label class="group-label">選擇充電後的心情：</label>
+          <div id="post-mood-grid" class="mood-grid" role="radiogroup" aria-label="充電後心情"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="group-label">
+            現在這份心情有多強烈？（1～5 顆電池）
+            <span id="post-intensity-text" class="intensity-readout">請點選電池</span>
+          </label>
+          <div id="post-battery-picker" class="battery-picker" role="radiogroup" aria-label="充電後情緒強度"></div>
+        </div>
+
+        <div class="card-actions space-between">
+          <button id="btn-back-step2" class="btn btn-secondary" type="button">← 回到充電活動</button>
+          <button id="btn-show-result" class="btn btn-primary" type="button" disabled>
+            查看充電對照結果 📊
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== 步驟 4：對照圖表、個人化回饋與系統動力學因果圖 ==================== -->
+      <section id="step-4" class="step-card-group" hidden>
+        <!-- 4A：充電前後比較圖表與變化分析 -->
+        <article class="card">
+          <div class="card-header">
+            <span class="step-tag">步驟 4 / 4・對照分析</span>
+            <h2>📊 充電前後情緒對照圖表</h2>
+            <p class="card-desc">不同心情代表不同的感受方向，因此我們會分別呈現「心情轉換」與「各自電量強度」，不直接把不同心情的數字相減喔！</p>
+          </div>
+
+          <div class="chart-wrapper">
+            <canvas id="comparison-chart" width="760" height="310" aria-label="充電前後情緒對照圖表"></canvas>
+          </div>
+
+          <div id="change-analysis-box" class="analysis-box"></div>
+        </article>
+
+        <!-- 4B：個人化回饋 -->
+        <article class="card feedback-card">
+          <div class="card-header">
+            <h2>💬 給你的充電回饋</h2>
+          </div>
+          <div id="personalized-feedback" class="feedback-content"></div>
+          <div class="safety-notice">
+            🛡️ <strong>小提醒</strong>：考前充電站是幫助你認識心情的學習小幫手，<strong>不是醫療或心理診斷工具</strong>。如果一直覺得很難受、喘不過氣，請一定要告訴老師、爸媽或學校輔導室喔！
+          </div>
+        </article>
+
+        <!-- 4C：動態系統動力學因果循環圖 -->
+        <article class="card cld-card">
+          <div class="card-header">
+            <h2>🔄 系統動力學因果循環圖（動態路徑標示）</h2>
+            <p class="card-desc">
+              看看你剛才使用的「<strong id="cld-tool-label"></strong>」在系統中扮演什麼角色！亮起的路徑表示本次對應的理論機制，虛線代表尚未經實驗證實的理論假設。
+            </p>
+          </div>
+
+          <div class="cld-disclaimer" role="note">
+            ⚠️ <strong>科學態度提醒</strong>：此因果循環圖（簡化自 <a href="./causal-loop.svg" target="_blank" rel="noopener">causal-loop.svg</a>）僅用於說明可能的情緒調節機制，<strong>動態標示的路徑不代表已證實的因果效果</strong>，也不使用圖中未經驗證的百分比來計算你的情緒變化。
+          </div>
+
+          <div id="dynamic-cld-container" class="cld-svg-container">
+            <!-- 由 recharge.js 渲染可動態高亮的簡化 CLD SVG -->
+          </div>
+
+          <div id="cld-narrative" class="cld-narrative"></div>
+
+          <div class="card-actions space-between">
+            <button id="btn-restart" class="btn btn-primary" type="button">🔄 再做一次充電打卡</button>
+            <a href="./causal-loop.svg" target="_blank" rel="noopener" class="btn btn-secondary">🖼️ 在新分頁檢視完整 SVG 原圖</a>
+          </div>
+        </article>
+      </section>
+
+      <!-- ==================== 歷次匿名充電紀錄（localStorage） ==================== -->
+      <section class="card history-card" aria-labelledby="history-title">
+        <div class="history-header">
+          <div>
+            <h2 id="history-title">📜 我的匿名充電紀錄</h2>
+            <p class="card-desc">紀錄只會安全地存在這台裝置的瀏覽器（localStorage）裡，不會上傳姓名或任何個人資料。</p>
+          </div>
+          <div class="history-actions">
+            <span id="history-count-badge" class="count-badge">共 0 筆</span>
+            <button id="btn-clear-history" class="btn btn-danger-outline" type="button">清空紀錄</button>
+          </div>
+        </div>
+        <div id="history-list" class="history-list">
+          <p class="empty-hint">目前還沒有充電紀錄，完成一次打卡後就會出現在這裡喔！</p>
+        </div>
+      </section>
+
+      <!-- ==================== 預留組員 Skill 與 AI 模型串接介面資訊 ==================== -->
+      <details class="card bridge-card">
+        <summary class="bridge-summary">🔌 專題模組擴充：預留組員 Skill 與 AI 模型串接介面（開發者資訊）</summary>
+        <div class="bridge-body">
+          <p>本網頁透過 <code>window.ChargingStationBridge</code> 預留標準非同步介接插槽，未來可無痛整合其他組員的 Skill 與 AI 模型：</p>
+          <ul id="bridge-status-list" class="bridge-status-list"></ul>
+        </div>
+      </details>
+    </main>
+
+    <footer class="app-footer">
+      <p>⚡ 考前充電站（EXIT-06）｜多模態生成式 AI 課程・工作 E：系統動力學</p>
+    </footer>
+  </div>
+
+  <script src="./recharge.js"></script>
+</body>
+</html>
