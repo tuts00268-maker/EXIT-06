@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>考前充電站</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header>
+  <svg class="mascot" viewBox="0 0 100 110" aria-hidden="true">
+    <rect x="36" y="4" width="28" height="14" rx="6" fill="#b9a4f0"/>
+    <rect x="14" y="14" width="72" height="90" rx="30" fill="#c9f0dc"/>
+    <rect x="24" y="76" width="52" height="18" rx="9" fill="#ffe27a"/>
+    <circle cx="37" cy="48" r="6" fill="#5a4a6b"/><circle cx="63" cy="48" r="6" fill="#5a4a6b"/>
+    <circle cx="39" cy="46" r="2" fill="#fff"/><circle cx="65" cy="46" r="2" fill="#fff"/>
+    <ellipse cx="28" cy="60" rx="7" ry="4" fill="#ffa8c0"/><ellipse cx="72" cy="60" rx="7" ry="4" fill="#ffa8c0"/>
+    <path d="M42 59 q8 9 16 0" fill="none" stroke="#5a4a6b" stroke-width="3.5" stroke-linecap="round"/>
+  </svg>
+  <h1>考前充電站</h1>
+  <nav>
+    <button data-page="student" class="on">學生端</button>
+    <button data-page="teacher">老師端</button>
+    <button data-page="about">關於專題</button>
+  </nav>
+</header>
+
+<main>
+<!-- 學生端 -->
+<section id="page-student" class="page">
+  <ol id="steps"><li>說心情</li><li>充電</li><li>再打卡</li><li>看變化</li></ol>
+
+  <!-- 1. A 心情判斷 -->
+  <div class="step" data-step="1">
+    <div class="card">
+      <h2>現在心情怎麼樣？</h2>
+      <p class="hint">用說的或打字都可以。不用說名字和學校喔！</p>
+      <textarea id="said" rows="3" placeholder="例如：明天要考數學，我好緊張"></textarea>
+      <div class="row">
+        <button id="mic" class="btn">🎤 用說的</button>
+        <button id="analyze" class="btn primary">幫我聽聽看</button>
+      </div>
+      <p id="reply" class="bubble" hidden></p>
+    </div>
+    <div class="card">
+      <h3>這樣對嗎？你可以自己改</h3>
+      <div class="moods" data-pick="pre"></div>
+      <div class="battery" data-pick="pre"></div>
+      <button id="go-charge" class="btn primary wide" disabled>開始充電 →</button>
+    </div>
+  </div>
+
+  <!-- 2. B / C / D -->
+  <div class="step" data-step="2" hidden>
+    <div class="tools">
+      <button data-tool="呼吸泡泡">🫧<b>呼吸泡泡</b></button>
+      <button data-tool="打氣小語">💬<b>打氣小語</b></button>
+      <button data-tool="卡關策略卡">🧭<b>卡關策略卡</b></button>
+    </div>
+
+    <div class="card tool" data-panel="呼吸泡泡">
+      <h2>呼吸泡泡</h2>
+      <div class="row" id="patterns"></div>
+      <div id="bubble"><span id="phase">準備好了嗎</span><small id="count"></small></div>
+      <div class="row">
+        <button id="breathe" class="btn primary">開始呼吸</button>
+        <label class="check"><input type="checkbox" id="voice" checked> 語音引導</label>
+      </div>
+    </div>
+
+    <div class="card tool" data-panel="打氣小語">
+      <h2>打氣小語</h2>
+      <p id="quote" class="bubble big"></p>
+      <p>🎯 下一步：<strong id="action"></strong></p>
+      <div class="row">
+        <button id="speak" class="btn">🔊 念給我聽</button>
+        <button id="another" class="btn">換一句</button>
+      </div>
+    </div>
+
+    <div class="card tool" data-panel="卡關策略卡">
+      <h2>卡關策略卡</h2>
+      <p class="hint">點卡片翻開一個小方法</p>
+      <div id="cards"></div>
+      <h3>📷 卡住的題目（選用）</h3>
+      <p class="hint">照片只顯示在這台裝置，不會上傳或儲存。</p>
+      <input type="file" id="photo" accept="image/*" capture="environment">
+      <img id="preview" alt="卡住的題目照片" hidden>
+      <h3>🎰 想法扭蛋</h3>
+      <button id="gacha" class="btn">轉一顆</button>
+      <p id="thought" class="bubble" hidden></p>
+    </div>
+
+    <button id="go-after" class="btn primary wide">充好了，再打卡 →</button>
+  </div>
+
+  <!-- 3. E 再打卡 -->
+  <div class="step" data-step="3" hidden>
+    <div class="card">
+      <h2>充電後，現在心情呢？</h2>
+      <div class="moods" data-pick="post"></div>
+      <div class="battery" data-pick="post"></div>
+      <button id="go-result" class="btn primary wide" disabled>看看變化 →</button>
+    </div>
+  </div>
+
+  <!-- 4. E 結果 -->
+  <div class="step" data-step="4" hidden>
+    <div class="card">
+      <h2>你的充電變化</h2>
+      <div id="compare"></div>
+      <p id="analysis"></p>
+      <p id="feedback" class="bubble"></p>
+    </div>
+    <details class="card">
+      <summary>🔄 為什麼充電可能有幫助？（因果循環）</summary>
+      <div class="loop"><b>R1 焦慮越滾越大</b><span>焦慮 ↑ → 卡關 ↑ → 表現 ↓（假設）→ 挫敗感 ↑（假設）→ 焦慮 ↑</span></div>
+      <div class="loop"><b>B1 充電踩煞車</b><span>焦慮 ↑ → 使用工具 ↑ → 情緒平復 ↑ → 焦慮 ↓</span></div>
+      <div class="loop"><b>R2 太依賴工具（假設）</b><span>使用工具 ↑ → 依賴 ↑ → 自己調節的信心 ↓ → 焦慮 ↑</span></div>
+      <p class="hint">這是理論說明，不代表已證實的因果效果。<a href="skills/E-系統動力學/causal-loop.svg" target="_blank">看完整因果圖</a></p>
+    </details>
+    <button id="restart" class="btn wide">回到開始</button>
+  </div>
+</section>
+
+<!-- F 老師端 -->
+<section id="page-teacher" class="page" hidden>
+  <div class="card">
+    <h2>全班心情溫度計</h2>
+    <p class="hint">目前只統計「這台裝置」上的匿名紀錄，接上雲端資料庫後才是全班資料。</p>
+    <div id="stats"></div>
+    <p id="advice" class="bubble"></p>
+    <button id="clear" class="btn">清除紀錄</button>
+  </div>
+  <div class="card">
+    <h2>新增鼓勵語</h2>
+    <form id="quote-form" class="row">
+      <input id="new-quote" maxlength="80" placeholder="寫一句給孩子的話" required>
+      <button class="btn primary">新增</button>
+    </form>
+    <ul id="quote-list"></ul>
+  </div>
+</section>
+
+<!-- 關於專題 -->
+<section id="page-about" class="page" hidden>
+  <div class="card"><h2>動機</h2>
+    <p>「心事悄悄話」問卷調查 51 位國小學童：41.2% 面對隨堂測驗會緊張，許多孩子期待鼓勵，卡關時身邊沒人可問。我們希望孩子在考前和卡關時，能覺察並調節自己的情緒。</p>
+    <p><a href="docs/survey-dashboard.html" target="_blank">看問卷儀表板</a></p></div>
+  <div class="card"><h2>多模態介面</h2><p>說（語音輸入）、看（表情、電池、呼吸動畫、題目照片）、聽（語音朗讀引導）。</p></div>
+  <div class="card"><h2>資料</h2><p>每次充電前後的心情、強度與工具，以及老師新增的鼓勵語。不儲存姓名、錄音、照片或孩子說的原話。語音辨識使用瀏覽器內建服務，聲音可能由瀏覽器廠商處理。</p></div>
+  <div class="card"><h2>理論</h2><p>設計思考（同理心地圖）、成長型思維（肯定努力過程）、系統動力學（R1、B1、R2 因果循環）。</p>
+    <p><a href="skills/C-打氣小語/同理心地圖.svg" target="_blank">同理心地圖</a>・<a href="skills/E-系統動力學/causal-loop.svg" target="_blank">因果循環圖</a></p></div>
+  <div class="card"><h2>技術與分工</h2>
+    <ul>
+      <li>A 心情判斷：楊琇淳</li><li>B 呼吸引導：楊采霖</li><li>C 打氣小語：鄭琇文</li>
+      <li>D 卡關策略：洪翊瑄</li><li>E 系統動力學：謝侑恩</li><li>F 全班分析：待填</li>
+    </ul>
+    <p>目前版本：HTML／CSS／JavaScript，以規則判斷。規劃中：Gemini、Python 後端、Firestore、Vercel。</p></div>
+</section>
+</main>
+
+<!-- D 卡關救援機器人 -->
+<button id="bot-open">🤖 我卡住了</button>
+<aside id="bot" hidden>
+  <button id="bot-close" aria-label="關閉">✕</button>
+  <p id="bot-say"></p>
+  <div id="bot-stage"></div>
+  <div id="bot-options"></div>
+</aside>
+
+<script src="js/mood.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
