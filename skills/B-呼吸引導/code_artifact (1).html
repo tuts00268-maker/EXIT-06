@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>考前充電站｜學生端多模態呼吸引導</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC 搭配微軟正黑體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FFFDF7',
+            softPink: '#FFE8EC',
+            warmOrange: '#FFD8BE',
+            mintGreen: '#E2F5EA',
+            skySoft: '#E3F2FD',
+            lavenderSoft: '#F3E8FF',
+            cocoaText: '#4A3F35',
+            cocoaMuted: '#7D6E63',
+            coralAccent: '#FF8A80',
+            mintAccent: '#4DB6AC',
+            amberAccent: '#FFB74D'
+          },
+          fontFamily: {
+            sans: ['"Microsoft JhengHei"', '"微軟正黑體"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          boxShadow: {
+            'soft': '0 10px 25px -5px rgba(74, 63, 53, 0.08), 0 8px 10px -6px rgba(74, 63, 53, 0.04)',
+            'float': '0 20px 35px -10px rgba(255, 183, 77, 0.25)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FFFDF7;
+      color: #4A3F35;
+      font-family: "Microsoft JhengHei", "微軟正黑體", "Noto Sans TC", sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 彈性微幅動畫按鈕 */
+    .btn-bouncy {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .btn-bouncy:hover {
+      transform: translateY(-2px) scale(1.02);
+    }
+    .btn-bouncy:active {
+      transform: translateY(1px) scale(0.96);
+    }
+
+    /* 呼吸泡泡精靈動態效果 */
+    #breathing-bubble {
+      transition: transform 1s ease-in-out, background 1.2s ease, box-shadow 1.2s ease;
+      will-change: transform;
+    }
+
+    /* 漂浮微光動畫 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    /* 麥克風錄音水波紋 */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      70% { transform: scale(1.35); opacity: 0; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+    .mic-recording::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      background-color: #FF8A80;
+      z-index: -1;
+      animation: pulseRing 1.4s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    /* 3D 翻牌卡片效果 */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 1.5rem;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* 電池發光效果 */
+    .battery-glow-low {
+      box-shadow: 0 0 18px rgba(255, 138, 128, 0.55);
+    }
+    .battery-glow-mid {
+      box-shadow: 0 0 18px rgba(255, 183, 77, 0.55);
+    }
+    .battery-glow-high {
+      box-shadow: 0 0 22px rgba(77, 182, 172, 0.6);
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FFFDF7;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #FFD8BE;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-warmOrange selection:text-cocoaText">
+
+  <!-- 頂部導覽列與音訊開關 -->
+  <header class="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-warmOrange/40 px-4 py-3 shadow-sm">
+    <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- 品牌標題 -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-warmOrange to-softPink flex items-center justify-center shadow-sm border-2 border-white">
+          <span class="text-2xl" role="img" aria-label="電池與閃電">🔋</span>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-black tracking-wide text-cocoaText leading-tight">
+            考前充電站
+          </h1>
+          <p class="text-xs sm:text-sm font-medium text-cocoaMuted">深呼吸，把緊張變成專注超能力！</p>
+        </div>
+      </div>
+
+      <!-- 語音朗讀與療癒音效開關 -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="toggle-tts-btn" onclick="toggleTTS()" type="button"
+          class="btn-bouncy flex items-center gap-2 px-3.5 py-2 rounded-full bg-mintGreen border-2 border-mintAccent/40 text-cocoaText font-bold text-sm sm:text-base shadow-sm"
+          aria-label="切換語音朗讀">
+          <i id="tts-icon" class="fa-solid fa-volume-high text-mintAccent"></i>
+          <span id="tts-label">語音朗讀：開</span>
+        </button>
+
+        <button id="toggle-sfx-btn" onclick="toggleSFX()" type="button"
+          class="btn-bouncy flex items-center gap-2 px-3.5 py-2 rounded-full bg-softPink border-2 border-coralAccent/40 text-cocoaText font-bold text-sm sm:text-base shadow-sm"
+          aria-label="切換療癒音效">
+          <i id="sfx-icon" class="fa-solid fa-music text-coralAccent"></i>
+          <span id="sfx-label">療癒音效：開</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 友善三步驟進度指示條 -->
+    <nav aria-label="充電站步驟進度" class="max-w-3xl mx-auto mt-3 pt-2 border-t border-warmOrange/30">
+      <ol class="grid grid-cols-3 gap-2 text-center">
+        <li id="step-indicator-1" class="step-pill flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-2xl bg-warmOrange text-cocoaText font-extrabold text-sm sm:text-base shadow-sm transition-all">
+          <span class="w-6 h-6 rounded-full bg-white text-cocoaText flex items-center justify-center text-xs font-black">1</span>
+          <span>心情打卡</span>
+        </li>
+        <li id="step-indicator-2" class="step-pill flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-2xl bg-white/70 text-cocoaMuted font-bold text-sm sm:text-base transition-all">
+          <span class="w-6 h-6 rounded-full bg-warmOrange/40 text-cocoaText flex items-center justify-center text-xs font-black">2</span>
+          <span>呼吸充電</span>
+        </li>
+        <li id="step-indicator-3" class="step-pill flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-2xl bg-white/70 text-cocoaMuted font-bold text-sm sm:text-base transition-all">
+          <span class="w-6 h-6 rounded-full bg-warmOrange/40 text-cocoaText flex items-center justify-center text-xs font-black">3</span>
+          <span>能量見證</span>
+        </li>
+      </ol>
+    </nav>
+  </header>
+
+  <!-- 友善提示訊息條 (取代 alert) -->
+  <div id="toast-banner" class="fixed top-28 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-3">
+    <div class="bg-cocoaText text-cream px-5 py-3 rounded-full shadow-lg font-bold text-base flex items-center gap-2.5 border-2 border-warmOrange">
+      <span id="toast-emoji">✨</span>
+      <span id="toast-text">提示訊息</span>
+    </div>
+  </div>
+
+  <!-- 主要互動內容區 -->
+  <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ========================================== -->
+    <!-- 步驟 1：心情與電量多模態打卡                 -->
+    <!-- ========================================== -->
+    <section id="section-step-1" class="space-y-6 transition-opacity duration-300">
+      <!-- 歡迎引導卡片 -->
+      <div class="bg-gradient-to-r from-softPink/70 via-cream to-warmOrange/60 rounded-3xl p-5 sm:p-6 border-2 border-white shadow-soft flex flex-col sm:flex-row items-center gap-4">
+        <div class="text-5xl animate-float select-none">🧸</div>
+        <div class="text-center sm:text-left">
+          <h2 class="text-2xl sm:text-3xl font-black text-cocoaText mb-1">
+            嗨！現在心裡感覺怎麼樣呢？
+          </h2>
+          <p class="text-base sm:text-lg text-cocoaMuted font-medium">
+            不用擔心考好或考壞，先跟充電站分享你現在的電量與心情吧！
+          </p>
+        </div>
+      </div>
+
+      <!-- 1-1 心情選擇器 -->
+      <div class="bg-white rounded-3xl p-5 sm:p-7 border-2 border-softPink shadow-soft">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-xl sm:text-2xl font-extrabold text-cocoaText flex items-center gap-2">
+            <span class="bg-softPink px-3 py-1 rounded-xl text-lg">1</span>
+            選一個最像現在的可愛表情
+          </h3>
+          <span id="selected-mood-badge" class="text-sm sm:text-base font-bold px-3 py-1 rounded-full bg-cream border border-warmOrange text-cocoaMuted">
+            尚未選擇
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4" id="mood-buttons-grid">
+          <!-- 由 JS 動態生成五個心情按鈕 -->
+        </div>
+      </div>
+
+      <!-- 1-2 能量電池量表（1～5 格） -->
+      <div class="bg-white rounded-3xl p-5 sm:p-7 border-2 border-mintGreen shadow-soft">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="text-xl sm:text-2xl font-extrabold text-cocoaText flex items-center gap-2">
+            <span class="bg-mintGreen px-3 py-1 rounded-xl text-lg">2</span>
+            現在的心情電量有幾格？
+          </h3>
+          <span id="battery-status-text" class="text-base sm:text-lg font-extrabold px-4 py-1 rounded-full bg-mintGreen/60 text-cocoaText">
+            請點擊電池格子（目前：3 格）
+          </span>
+        </div>
+
+        <!-- 互動式發光電池圖示 -->
+        <div class="flex flex-col items-center justify-center py-4">
+          <div class="flex items-center">
+            <!-- 電池主體 -->
+            <div id="battery-container" class="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 rounded-3xl border-4 border-cocoaText/80 bg-cream transition-all duration-300 battery-glow-mid">
+              <button type="button" onclick="selectBattery(1)" data-level="1" aria-label="1格電量：非常焦慮"
+                class="battery-cell btn-bouncy w-12 h-20 sm:w-16 sm:h-24 rounded-2xl border-2 border-cocoaText/20 flex flex-col items-center justify-center font-black text-lg transition-all">
+                <span>1</span>
+              </button>
+              <button type="button" onclick="selectBattery(2)" data-level="2" aria-label="2格電量：有點緊張"
+                class="battery-cell btn-bouncy w-12 h-20 sm:w-16 sm:h-24 rounded-2xl border-2 border-cocoaText/20 flex flex-col items-center justify-center font-black text-lg transition-all">
+                <span>2</span>
+              </button>
+              <button type="button" onclick="selectBattery(3)" data-level="3" aria-label="3格電量：普通緊繃"
+                class="battery-cell btn-bouncy w-12 h-20 sm:w-16 sm:h-24 rounded-2xl border-2 border-cocoaText/20 flex flex-col items-center justify-center font-black text-lg transition-all">
+                <span>3</span>
+              </button>
+              <button type="button" onclick="selectBattery(4)" data-level="4" aria-label="4格電量：還不錯"
+                class="battery-cell btn-bouncy w-12 h-20 sm:w-16 sm:h-24 rounded-2xl border-2 border-cocoaText/20 flex flex-col items-center justify-center font-black text-lg transition-all">
+                <span>4</span>
+              </button>
+              <button type="button" onclick="selectBattery(5)" data-level="5" aria-label="5格電量：能量滿滿"
+                class="battery-cell btn-bouncy w-12 h-20 sm:w-16 sm:h-24 rounded-2xl border-2 border-cocoaText/20 flex flex-col items-center justify-center font-black text-lg transition-all">
+                <span>5</span>
+              </button>
+            </div>
+            <!-- 電池正極凸起頭 -->
+            <div class="w-3.5 sm:w-4 h-10 sm:h-12 bg-cocoaText/80 rounded-r-xl -ml-0.5"></div>
+          </div>
+
+          <div class="w-full max-w-md flex justify-between text-xs sm:text-sm font-bold text-cocoaMuted mt-3 px-2">
+            <span>🪫 1格：好緊張、快沒電</span>
+            <span>⚡ 3格：有點緊繃</span>
+            <span>🔋 5格：精神滿滿</span>
+          </div>
+
+          <!-- 自動推薦呼吸模式預告 -->
+          <div id="recommended-preview" class="mt-4 px-5 py-2.5 rounded-2xl bg-cream border-2 border-warmOrange text-center text-base sm:text-lg font-bold text-cocoaText">
+            系統將為你準備：<span class="text-coralAccent font-black">「4-4-4-4 方塊穩定呼吸」</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1-3 語音小樹洞 & 1-4 心情圖卡/拍照保管箱 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- 語音小樹洞 -->
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-warmOrange shadow-soft flex flex-col justify-between">
+          <div>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-cocoaText flex items-center gap-2 mb-2">
+              <span class="bg-warmOrange px-3 py-1 rounded-xl text-lg">3</span>
+              語音小樹洞（說說心裡話）
+            </h3>
+            <p class="text-sm sm:text-base text-cocoaMuted mb-4">
+              把擔心的事情說出來或點選標籤，樹洞會幫你把煩惱收好！
+            </p>
+
+            <!-- 麥克風錄音按鈕區 -->
+            <div id="speech-btn-wrapper" class="flex items-center gap-3 mb-3">
+              <button id="voice-record-btn" type="button" onclick="toggleSpeechRecognition()"
+                class="btn-bouncy relative flex-1 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-softPink to-warmOrange border-2 border-coralAccent/50 font-black text-base sm:text-lg text-cocoaText flex items-center justify-center gap-2.5 shadow-sm">
+                <i id="mic-icon" class="fa-solid fa-microphone text-xl text-coralAccent"></i>
+                <span id="mic-btn-text">點擊說出你的煩惱</span>
+              </button>
+            </div>
+            <p id="speech-fallback-hint" class="hidden text-xs sm:text-sm text-cocoaMuted bg-cream p-2.5 rounded-xl border border-warmOrange mb-3">
+              💡 目前的瀏覽器不支援語音辨識，可以直接點選下方心情標籤或打字喔！
+            </p>
+
+            <!-- 文字輸入框 -->
+            <textarea id="worry-textarea" rows="3" placeholder="例如：我有點擔心自然科的實驗題..."
+              class="w-full p-3.5 rounded-2xl bg-cream border-2 border-warmOrange/70 focus:border-coralAccent focus:outline-none text-base sm:text-lg text-cocoaText resize-none"></textarea>
+          </div>
+
+          <!-- 快速心情標籤 -->
+          <div class="mt-3">
+            <p class="text-xs sm:text-sm font-bold text-cocoaMuted mb-2">快速點選常見心聲：</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="addWorryTag('怕考不好')" class="btn-bouncy px-3 py-1.5 rounded-full bg-softPink/70 hover:bg-softPink text-sm sm:text-base font-bold text-cocoaText border border-coralAccent/30">+ 怕考不好</button>
+              <button type="button" onclick="addWorryTag('題目好難')" class="btn-bouncy px-3 py-1.5 rounded-full bg-warmOrange/70 hover:bg-warmOrange text-sm sm:text-base font-bold text-cocoaText border border-amberAccent/30">+ 題目好難</button>
+              <button type="button" onclick="addWorryTag('腦袋一片空白')" class="btn-bouncy px-3 py-1.5 rounded-full bg-skySoft hover:bg-blue-100 text-sm sm:text-base font-bold text-cocoaText border border-blue-200">+ 腦袋一片空白</button>
+              <button type="button" onclick="addWorryTag('時間不夠')" class="btn-bouncy px-3 py-1.5 rounded-full bg-mintGreen/80 hover:bg-mintGreen text-sm sm:text-base font-bold text-cocoaText border border-mintAccent/30">+ 時間不夠</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 心情圖卡與拍照/上傳題目保管箱 -->
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-skySoft shadow-soft flex flex-col justify-between">
+          <div>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-cocoaText flex items-center gap-2 mb-2">
+              <span class="bg-skySoft px-3 py-1 rounded-xl text-lg">4</span>
+              心情圖卡＆難題保管箱
+            </h3>
+            <p class="text-sm sm:text-base text-cocoaMuted mb-3">
+              選一張療癒小圖卡，或拍下卡關的題目暫時交給充電站保管！
+            </p>
+
+            <!-- 四張療癒心情小插畫圖卡 -->
+            <div class="grid grid-cols-4 gap-2 mb-4" id="illustration-cards">
+              <button type="button" onclick="selectIllusCard(this, '雲朵抱抱')" class="illus-card btn-bouncy p-2.5 rounded-2xl bg-cream border-2 border-transparent hover:border-warmOrange flex flex-col items-center gap-1">
+                <span class="text-3xl">☁️</span>
+                <span class="text-xs font-bold text-cocoaText">雲朵抱抱</span>
+              </button>
+              <button type="button" onclick="selectIllusCard(this, '能量小太陽')" class="illus-card btn-bouncy p-2.5 rounded-2xl bg-cream border-2 border-transparent hover:border-warmOrange flex flex-col items-center gap-1">
+                <span class="text-3xl">☀️</span>
+                <span class="text-xs font-bold text-cocoaText">小太陽</span>
+              </button>
+              <button type="button" onclick="selectIllusCard(this, '勇氣小火箭')" class="illus-card btn-bouncy p-2.5 rounded-2xl bg-cream border-2 border-transparent hover:border-warmOrange flex flex-col items-center gap-1">
+                <span class="text-3xl">🚀</span>
+                <span class="text-xs font-bold text-cocoaText">小火箭</span>
+              </button>
+              <button type="button" onclick="selectIllusCard(this, '幸運四葉草')" class="illus-card btn-bouncy p-2.5 rounded-2xl bg-cream border-2 border-transparent hover:border-warmOrange flex flex-col items-center gap-1">
+                <span class="text-3xl">🍀</span>
+                <span class="text-xs font-bold text-cocoaText">四葉草</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 拍照/上傳卡關題目或塗鴉 -->
+          <div class="bg-cream rounded-2xl p-3.5 border-2 border-dashed border-mintAccent/60 text-center">
+            <label for="problem-photo-input" class="btn-bouncy cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-mintGreen text-cocoaText font-extrabold text-sm sm:text-base shadow-sm">
+              <i class="fa-solid fa-camera text-mintAccent text-lg"></i>
+              <span>拍下或上傳卡關的題目 / 塗鴉</span>
+            </label>
+            <input id="problem-photo-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event)" />
+
+            <!-- 圖片預覽區 -->
+            <div id="photo-preview-box" class="hidden mt-3 relative">
+              <img id="photo-preview-img" src="" alt="已上傳的卡關題目預覽" class="max-h-36 mx-auto rounded-xl border-2 border-white shadow-sm object-contain" />
+              <div class="mt-2 flex items-center justify-center gap-2">
+                <span class="text-xs sm:text-sm font-bold text-mintAccent bg-white px-3 py-1 rounded-full shadow-sm">
+                  🛡️ 充電站已幫你暫時保管好囉！
+                </span>
+                <button type="button" onclick="clearUploadedPhoto()" class="text-xs font-bold text-coralAccent underline px-2 py-1">移除</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 進入第二步按鈕 -->
+      <div class="pt-2 pb-6 text-center">
+        <button type="button" onclick="startBreathingStep()"
+          class="btn-bouncy w-full sm:w-auto px-10 py-4 rounded-full bg-gradient-to-r from-coralAccent to-amberAccent text-white font-black text-xl sm:text-2xl shadow-float border-4 border-white flex items-center justify-center gap-3 mx-auto">
+          <span>⚡ 開始呼吸充電</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 步驟 2：依心情強度自動分流呼吸練習           -->
+    <!-- ========================================== -->
+    <section id="section-step-2" class="hidden space-y-6">
+      <!-- 模式選擇與推薦說明列 -->
+      <div class="bg-white rounded-3xl p-4 sm:p-6 border-2 border-warmOrange shadow-soft">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <span id="auto-recommend-badge" class="inline-block px-3 py-1 rounded-full bg-softPink text-cocoaText font-extrabold text-xs sm:text-sm mb-1">
+              ✨ 依據你的電量自動推薦
+            </span>
+            <h2 id="current-mode-title" class="text-2xl sm:text-3xl font-black text-cocoaText">
+              4-4-4-4 方塊穩定呼吸
+            </h2>
+          </div>
+          <div class="text-sm sm:text-base font-bold text-cocoaMuted bg-cream px-4 py-2 rounded-2xl border border-warmOrange">
+            已完成循環：<span id="cycle-counter" class="text-coralAccent font-black text-xl">0</span> / 2 圈
+          </div>
+        </div>
+
+        <!-- 手動切換三種呼吸模式按鈕 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button type="button" onclick="selectBreathingMode('478')" id="mode-btn-478"
+            class="mode-switch-btn btn-bouncy p-3 rounded-2xl border-2 text-left transition-all">
+            <div class="font-black text-base sm:text-lg">🌙 4-7-8 深層安撫</div>
+            <div class="text-xs sm:text-sm opacity-80">適合 1～2 格電｜快速平復緊張</div>
+          </button>
+          <button type="button" onclick="selectBreathingMode('4444')" id="mode-btn-4444"
+            class="mode-switch-btn btn-bouncy p-3 rounded-2xl border-2 text-left transition-all">
+            <div class="font-black text-base sm:text-lg">🍀 4-4-4-4 方塊穩定</div>
+            <div class="text-xs sm:text-sm opacity-80">適合 3 格電｜找回專注節奏</div>
+          </button>
+          <button type="button" onclick="selectBreathingMode('33')" id="mode-btn-33"
+            class="mode-switch-btn btn-bouncy p-3 rounded-2xl border-2 text-left transition-all">
+            <div class="font-black text-base sm:text-lg">☀️ 3-3 元氣快充</div>
+            <div class="text-xs sm:text-sm opacity-80">適合 4～5 格電｜維持正向能量</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- 中央療癒呼吸泡泡精靈舞台 -->
+      <div class="bg-gradient-to-b from-white via-cream to-mintGreen/40 rounded-3xl p-6 sm:p-10 border-2 border-white shadow-soft flex flex-col items-center justify-center relative overflow-hidden min-h-[420px]">
+        <!-- 背景柔和裝飾光圈 -->
+        <div class="w-72 h-72 sm:w-80 sm:h-80 rounded-full border-4 border-dashed border-warmOrange/50 absolute pointer-events-none"></div>
+
+        <!-- 階段引導語大字幕 -->
+        <div class="z-10 text-center mb-6">
+          <div id="breath-phase-label" class="text-3xl sm:text-4xl font-black text-cocoaText tracking-wider mb-2">
+            準備好囉！
+          </div>
+          <p id="breath-voice-subtitle" class="text-lg sm:text-xl font-bold text-cocoaMuted min-h-[2.5rem] px-4">
+            點擊下方「開始引導」，跟著泡泡精靈一起呼吸
+          </p>
+        </div>
+
+        <!-- 呼吸泡泡精靈本體 -->
+        <div class="relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center my-4">
+          <div id="breathing-bubble"
+            class="w-40 h-40 sm:w-44 sm:h-44 rounded-full bg-gradient-to-br from-warmOrange via-softPink to-mintGreen flex flex-col items-center justify-center shadow-float border-4 border-white select-none">
+            <!-- 可愛精靈臉部表情 -->
+            <div id="bubble-face" class="text-5xl sm:text-6xl mb-1 transition-transform duration-500">
+              😊
+            </div>
+            <!-- 倒數秒數 -->
+            <div id="breath-timer-display" class="text-3xl sm:text-4xl font-black text-cocoaText">
+              Ready
+            </div>
+          </div>
+        </div>
+
+        <!-- 呼吸控制按鈕列 -->
+        <div class="z-10 mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4 w-full">
+          <button type="button" id="breath-play-pause-btn" onclick="toggleBreathingLoop()"
+            class="btn-bouncy px-8 py-3.5 rounded-full bg-mintAccent text-white font-black text-lg sm:text-xl shadow-md border-2 border-white flex items-center gap-2">
+            <i id="breath-play-icon" class="fa-solid fa-play"></i>
+            <span id="breath-play-text">開始呼吸引導</span>
+          </button>
+
+          <button type="button" onclick="finishBreathingStep()"
+            class="btn-bouncy px-7 py-3.5 rounded-full bg-warmOrange hover:bg-amberAccent/80 text-cocoaText font-black text-lg sm:text-xl shadow-sm border-2 border-white flex items-center gap-2">
+            <span>✅ 完成充電</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+        <button type="button" onclick="goToStep(1)" class="mt-4 text-sm font-bold text-cocoaMuted hover:text-cocoaText underline">
+          ← 返回修改心情與電量
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 步驟 3：充電前後對照與打氣小語翻牌區         -->
+    <!-- ========================================== -->
+    <section id="section-step-3" class="hidden space-y-6">
+      <!-- 3-1 充電後電量重測與對照卡片 -->
+      <div class="bg-white rounded-3xl p-5 sm:p-7 border-2 border-mintGreen shadow-soft">
+        <div class="text-center mb-5">
+          <span class="inline-block px-4 py-1 rounded-full bg-mintGreen text-cocoaText font-extrabold text-sm sm:text-base mb-2">
+            🎉 太棒了！你剛剛完成了專屬呼吸充電！
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black text-cocoaText">
+            現在重新感覺一下，你的電量變幾格了呢？
+          </h2>
+        </div>
+
+        <!-- 充電後電池點擊器 -->
+        <div class="flex flex-col items-center justify-center mb-6">
+          <div class="flex items-center">
+            <div id="after-battery-container" class="flex items-center gap-2 sm:gap-3 p-3 rounded-3xl border-4 border-cocoaText/80 bg-cream transition-all duration-300">
+              <button type="button" onclick="selectAfterBattery(1)" data-after-level="1" class="after-battery-cell btn-bouncy w-12 h-16 sm:w-14 sm:h-20 rounded-2xl border-2 border-cocoaText/20 font-black text-lg">1</button>
+              <button type="button" onclick="selectAfterBattery(2)" data-after-level="2" class="after-battery-cell btn-bouncy w-12 h-16 sm:w-14 sm:h-20 rounded-2xl border-2 border-cocoaText/20 font-black text-lg">2</button>
+              <button type="button" onclick="selectAfterBattery(3)" data-after-level="3" class="after-battery-cell btn-bouncy w-12 h-16 sm:w-14 sm:h-20 rounded-2xl border-2 border-cocoaText/20 font-black text-lg">3</button>
+              <button type="button" onclick="selectAfterBattery(4)" data-after-level="4" class="after-battery-cell btn-bouncy w-12 h-16 sm:w-14 sm:h-20 rounded-2xl border-2 border-cocoaText/20 font-black text-lg">4</button>
+              <button type="button" onclick="selectAfterBattery(5)" data-after-level="5" class="after-battery-cell btn-bouncy w-12 h-16 sm:w-14 sm:h-20 rounded-2xl border-2 border-cocoaText/20 font-black text-lg">5</button>
+            </div>
+            <div class="w-3.5 h-10 bg-cocoaText/80 rounded-r-xl -ml-0.5"></div>
+          </div>
+        </div>
+
+        <!-- 前後對照並排視覺卡片 -->
+        <div id="comparison-result-card" class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center bg-gradient-to-r from-softPink/50 via-cream to-mintGreen/60 p-5 rounded-3xl border-2 border-warmOrange/60">
+          <!-- 充電前 -->
+          <div class="bg-white/90 rounded-2xl p-4 text-center shadow-sm">
+            <div class="text-sm font-bold text-cocoaMuted mb-1">充電前電量</div>
+            <div id="compare-before-emoji" class="text-4xl my-1">😟</div>
+            <div id="compare-before-text" class="text-xl font-black text-cocoaText">3 格電</div>
+          </div>
+
+          <!-- 中央能量變化箭頭 -->
+          <div class="text-center py-2">
+            <div id="compare-diff-badge" class="inline-block px-4 py-2 rounded-full bg-warmOrange text-cocoaText font-black text-base sm:text-lg shadow-sm mb-1">
+              請點選上方充電後電量
+            </div>
+            <p id="compare-encouragement-msg" class="text-sm sm:text-base font-bold text-cocoaMuted">
+              無論有沒有增加，願意照顧情緒的你已經超棒了！
+            </p>
+          </div>
+
+          <!-- 充電後 -->
+          <div class="bg-white/90 rounded-2xl p-4 text-center shadow-sm border-2 border-mintAccent/40">
+            <div class="text-sm font-bold text-cocoaMuted mb-1">充電後電量</div>
+            <div id="compare-after-emoji" class="text-4xl my-1">🌟</div>
+            <div id="compare-after-text" class="text-xl font-black text-mintAccent">尚未重測</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-2 互動翻牌區：老師打氣小語 & 卡關策略卡 -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-2xl font-black text-cocoaText flex items-center gap-2">
+            <span>🃏</span> 抽一張考前能量魔法卡（點擊翻牌）
+          </h3>
+          <button type="button" onclick="drawNewCards()" class="btn-bouncy px-4 py-2 rounded-full bg-warmOrange text-cocoaText font-bold text-sm sm:text-base shadow-sm">
+            <i class="fa-solid fa-shuffle mr-1"></i> 換一組卡片
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- 卡片 A：老師打氣小語 -->
+          <div id="flip-card-teacher" onclick="toggleFlipCard('flip-card-teacher')" class="flip-card cursor-pointer h-64 sm:h-72 perspective-1000">
+            <div class="flip-card-inner">
+              <!-- 正面 -->
+              <div class="flip-card-front bg-gradient-to-br from-softPink via-warmOrange/70 to-cream border-4 border-white shadow-soft p-6 flex flex-col items-center justify-center text-center">
+                <div class="w-16 h-16 rounded-full bg-white flex items-center justify-center text-4xl shadow-sm mb-3 animate-float">💌</div>
+                <span class="px-3 py-1 rounded-full bg-white/80 text-coralAccent font-extrabold text-sm mb-2">老師打氣小語</span>
+                <h4 class="text-2xl font-black text-cocoaText">點我翻開暖心祝福</h4>
+                <p class="text-sm font-bold text-cocoaMuted mt-2">看看老師想對你說什麼悄悄話 ✨</p>
+              </div>
+              <!-- 背面 -->
+              <div class="flip-card-back bg-white border-4 border-softPink shadow-soft p-6 flex flex-col items-center justify-between text-center">
+                <span class="px-3 py-1 rounded-full bg-softPink text-cocoaText font-extrabold text-sm">💖 老師給你的打氣</span>
+                <p id="teacher-quote-text" class="text-xl sm:text-2xl font-black text-cocoaText leading-relaxed my-2">
+                  「你已經很努力了，深呼吸後再出發就很棒！」
+                </p>
+                <button type="button" onclick="event.stopPropagation(); speakTeacherQuote()"
+                  class="btn-bouncy px-5 py-2.5 rounded-full bg-coralAccent text-white font-bold text-base shadow-sm flex items-center gap-2">
+                  <i class="fa-solid fa-volume-high"></i>
+                  <span>聽老師念給你聽</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 卡片 B：卡關策略卡 -->
+          <div id="flip-card-strategy" onclick="toggleFlipCard('flip-card-strategy')" class="flip-card cursor-pointer h-64 sm:h-72 perspective-1000">
+            <div class="flip-card-inner">
+              <!-- 正面 -->
+              <div class="flip-card-front bg-gradient-to-br from-mintGreen via-skySoft to-cream border-4 border-white shadow-soft p-6 flex flex-col items-center justify-center text-center">
+                <div class="w-16 h-16 rounded-full bg-white flex items-center justify-center text-4xl shadow-sm mb-3 animate-float">🧭</div>
+                <span class="px-3 py-1 rounded-full bg-white/80 text-mintAccent font-extrabold text-sm mb-2">考場卡關策略卡</span>
+                <h4 class="text-2xl font-black text-cocoaText">點我領取破關秘笈</h4>
+                <p class="text-sm font-bold text-cocoaMuted mt-2">寫考卷或作業卡住時的超級法寶 💡</p>
+              </div>
+              <!-- 背面 -->
+              <div class="flip-card-back bg-white border-4 border-mintGreen shadow-soft p-6 flex flex-col items-center justify-between text-center">
+                <span class="px-3 py-1 rounded-full bg-mintGreen text-cocoaText font-extrabold text-sm">💡 考場破關小撇步</span>
+                <p id="strategy-quote-text" class="text-xl sm:text-2xl font-black text-cocoaText leading-relaxed my-2">
+                  「先跳過這題，把會寫的先拿分，回頭再來挑戰它！」
+                </p>
+                <button type="button" onclick="event.stopPropagation(); speakStrategyQuote()"
+                  class="btn-bouncy px-5 py-2.5 rounded-full bg-mintAccent text-white font-bold text-base shadow-sm flex items-center gap-2">
+                  <i class="fa-solid fa-volume-high"></i>
+                  <span>念出破關秘笈</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部操作按鈕 -->
+      <div class="pt-4 pb-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <button type="button" onclick="repeatBreathing()"
+          class="btn-bouncy w-full sm:w-auto px-8 py-4 rounded-full bg-mintGreen hover:bg-mintAccent/30 text-cocoaText font-black text-lg sm:text-xl border-2 border-mintAccent/50 shadow-sm flex items-center justify-center gap-2">
+          <i class="fa-solid fa-rotate-right"></i>
+          <span>再做一次呼吸充電</span>
+        </button>
+
+        <button type="button" onclick="resetAllCheckIn()"
+          class="btn-bouncy w-full sm:w-auto px-8 py-4 rounded-full bg-white hover:bg-warmOrange/40 text-cocoaText font-black text-lg sm:text-xl border-2 border-warmOrange shadow-sm flex items-center justify-center gap-2">
+          <i class="fa-solid fa-house"></i>
+          <span>重新打卡</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="text-center py-4 px-4 text-xs sm:text-sm text-cocoaMuted border-t border-warmOrange/30 bg-cream">
+    考前充電站 · 陪你深呼吸、穩定心情，勇敢迎接每一次挑戰 🌟
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- JavaScript 核心互動與多模態引擎邏輯          -->
+  <!-- ========================================== -->
+  <script>
+    // ==========================================
+    // 1. 全域狀態管理 (Application State)
+    // ==========================================
+    const appState = {
+      currentStep: 1,
+      ttsEnabled: true,
+      sfxEnabled: true,
+      selectedMood: null,       // { id, label, emoji }
+      beforeBattery: 3,         // 預設 3 格電
+      afterBattery: null,       // 充電後電量
+      selectedIllus: null,
+      breathingMode: '4444',    // '478' | '4444' | '33'
+      isBreathingRunning: false,
+      breathTimerId: null,
+      completedCycles: 0,
+      currentTeacherQuoteIndex: 0,
+      currentStrategyQuoteIndex: 0
+    };
+
+    // 心情選項資料庫
+    const MOOD_OPTIONS = [
+      { id: 'happy',   label: '開心', emoji: '😄', bg: 'bg-mintGreen/70', border: 'border-mintAccent' },
+      { id: 'okay',    label: '還好', emoji: '🙂', bg: 'bg-skySoft',      border: 'border-blue-300' },
+      { id: 'nervous', label: '緊張', emoji: '😰', bg: 'bg-warmOrange/80',border: 'border-amberAccent' },
+      { id: 'angry',   label: '生氣', emoji: '😤', bg: 'bg-softPink',     border: 'border-coralAccent' },
+      { id: 'sad',     label: '難過', emoji: '😢', bg: 'bg-lavenderSoft', border: 'border-purple-300' }
+    ];
+
+    // 三種呼吸模式設定
+    const BREATHING_MODES = {
+      '478': {
+        id: '478',
+        title: '4-7-8 深層安撫呼吸',
+        phases: [
+          { name: '慢慢吸氣', duration: 4, scale: 1.38, emoji: '😮‍💨', color: 'from-skySoft via-mintGreen to-cream', tts: '慢慢用鼻子吸氣，把新鮮空氣吸進肚子裡', pitch: 523.25 },
+          { name: '輕輕屏息', duration: 7, scale: 1.38, emoji: '😌', color: 'from-warmOrange via-softPink to-cream', tts: '輕輕憋住氣，像抱著一顆溫暖的小氣球', pitch: 659.25 },
+          { name: '長長吐氣', duration: 8, scale: 0.88, emoji: '😙', color: 'from-mintGreen via-cream to-softPink', tts: '嘴巴嘟起來，把緊張跟擔心全部慢慢吐出去', pitch: 392.00 }
+        ]
+      },
+      '4444': {
+        id: '4444',
+        title: '4-4-4-4 方塊穩定呼吸',
+        phases: [
+          { name: '吸氣 4 秒', duration: 4, scale: 1.35, emoji: '🙂', color: 'from-mintGreen via-skySoft to-cream', tts: '慢慢用鼻子吸氣，一、二、三、四', pitch: 523.25 },
+          { name: '屏息 4 秒', duration: 4, scale: 1.35, emoji: '😌', color: 'from-warmOrange via-cream to-softPink', tts: '輕輕停住呼吸，心裡跟著數四秒', pitch: 587.33 },
+          { name: '吐氣 4 秒', duration: 4, scale: 0.90, emoji: '😮‍💨', color: 'from-softPink via-cream to-mintGreen', tts: '嘴巴慢慢吐氣，肩膀也跟著放鬆下來', pitch: 440.00 },
+          { name: '休息 4 秒', duration: 4, scale: 0.90, emoji: '😊', color: 'from-cream via-mintGreen/60 to-skySoft', tts: '輕輕休息四秒鐘，準備下一次深呼吸', pitch: 392.00 }
+        ]
+      },
+      '33': {
+        id: '33',
+        title: '3-3 元氣快充呼吸',
+        phases: [
+          { name: '元氣吸氣', duration: 3, scale: 1.35, emoji: '😄', color: 'from-warmOrange via-mintGreen to-cream', tts: '深深吸一口氣，把滿滿能量吸進來', pitch: 587.33 },
+          { name: '輕鬆吐氣', duration: 3, scale: 0.92, emoji: '😊', color: 'from-mintGreen via-cream to-warmOrange', tts: '輕鬆慢慢吐氣，保持最棒的專注力', pitch: 440.00 }
+        ]
+      }
+    };
+
+    // 老師打氣小語庫
+    const TEACHER_QUOTES = [
+      '「你已經很努力了，深呼吸後再出發就很棒！」',
+      '「緊張代表你在乎，把緊張變成專注的超能力吧！」',
+      '「分數只是一次練習的紀錄，認真思考的你最閃亮！」',
+      '「慢慢來、看清楚，你比自己想像的還要更厲害喔！」',
+      '「遇到不會的題目沒關係，深呼吸一口氣，靈感就會跑出來！」'
+    ];
+
+    // 卡關策略卡庫
+    const STRATEGY_QUOTES = [
+      '「先跳過這題，把會寫的先拿分，回頭再來挑戰它！」',
+      '「用手指指著題目，一個字一個字慢慢再讀一次關鍵字！」',
+      '「在計算紙上畫個小圖或表格，把題目的意思畫出來幫忙思考！」',
+      '「寫完每一大題後，花十秒鐘檢查有沒有漏寫單位或看錯題號！」',
+      '「如果腦袋突然卡住，先閉上眼睛深呼吸兩次，再重新看題目！」'
+    ];
+
+    // ==========================================
+    // 2. 初始化畫面與事件綁定
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderMoodButtons();
+      selectBattery(3); // 預設選中 3 格電
+      initSpeechRecognition();
+      pickRandomCards(false);
+    });
+
+    // 顯示友善頂部提示條 (取代 alert)
+    let toastTimeout = null;
+    function showToast(message, emoji = '✨') {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-text').textContent = message;
+      document.getElementById('toast-emoji').textContent = emoji;
+
+      banner.classList.remove('opacity-0', '-translate-y-3');
+      banner.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.remove('opacity-100', 'translate-y-0');
+        banner.classList.add('opacity-0', '-translate-y-3');
+      }, 2800);
+    }
+
+    // ==========================================
+    // 3. Web Audio API 療癒風鈴/木琴音效引擎
+    // ==========================================
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    // 播放溫柔木琴/風鈴單音
+    function playChimeTone(frequency = 523.25, duration = 0.8) {
+      if (!appState.sfxEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        const osc = ctx.createOscillator();
+        const gainNode = ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(frequency, ctx.currentTime);
+
+        // 柔和的起音與漸弱尾音
+        gainNode.gain.setValueAtTime(0.001, ctx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.06);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+
+        osc.connect(gainNode);
+        gainNode.connect(ctx.destination);
+
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {
+        // 靜默處理音訊限制
+      }
+    }
+
+    // 播放完成充電的開心三連音
+    function playSuccessFanfare() {
+      if (!appState.sfxEnabled) return;
+      playChimeTone(523.25, 0.5); // Do
+      setTimeout(() => playChimeTone(659.25, 0.5), 160); // Mi
+      setTimeout(() => playChimeTone(783.99, 0.9), 320); // Sol
+    }
+
+    function toggleSFX() {
+      appState.sfxEnabled = !appState.sfxEnabled;
+      const btn = document.getElementById('toggle-sfx-btn');
+      const icon = document.getElementById('sfx-icon');
+      const label = document.getElementById('sfx-label');
+
+      if (appState.sfxEnabled) {
+        btn.classList.replace('bg-gray-100', 'bg-softPink');
+        icon.className = 'fa-solid fa-music text-coralAccent';
+        label.textContent = '療癒音效：開';
+        playChimeTone(659.25, 0.4);
+      } else {
+        btn.classList.replace('bg-softPink', 'bg-gray-100');
+        icon.className = 'fa-solid fa-volume-xmark text-gray-400';
+        label.textContent = '療癒音效：關';
+      }
+    }
+
+    // ==========================================
+    // 4. Web Speech API 語音朗讀 (TTS)
+    // ==========================================
+    function speakText(text) {
+      if (!appState.ttsEnabled) return;
+      if (!('speechSynthesis' in window)) return;
+
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'zh-TW';
+        utterance.rate = 0.92;  // 溫柔適中語速
+        utterance.pitch = 1.08; // 稍微親切明亮的語調
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {
+        // 若無語音包則靜默運作不報錯
+      }
+    }
+
+    function toggleTTS() {
+      appState.ttsEnabled = !appState.ttsEnabled;
+      const btn = document.getElementById('toggle-tts-btn');
+      const icon = document.getElementById('tts-icon');
+      const label = document.getElementById('tts-label');
+
+      if (appState.ttsEnabled) {
+        btn.classList.replace('bg-gray-100', 'bg-mintGreen');
+        icon.className = 'fa-solid fa-volume-high text-mintAccent';
+        label.textContent = '語音朗讀：開';
+        speakText('語音朗讀已開啟');
+      } else {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+        btn.classList.replace('bg-mintGreen', 'bg-gray-100');
+        icon.className = 'fa-solid fa-volume-off text-gray-400';
+        label.textContent = '語音朗讀：關';
+      }
+    }
+
+    // ==========================================
+    // 5. 步驟 1：心情打卡與多模態輸入邏輯
+    // ==========================================
+    function renderMoodButtons() {
+      const grid = document.getElementById('mood-buttons-grid');
+      grid.innerHTML = MOOD_OPTIONS.map(mood => `
+        <button type="button" onclick="selectMood('${mood.id}')" id="mood-btn-${mood.id}"
+          class="mood-btn btn-bouncy p-3.5 sm:p-4 rounded-2xl bg-cream border-2 border-transparent hover:border-warmOrange flex flex-col items-center justify-center gap-1.5 shadow-sm">
+          <span class="text-4xl sm:text-5xl">${mood.emoji}</span>
+          <span class="text-base sm:text-lg font-extrabold text-cocoaText">${mood.label}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectMood(moodId) {
+      const found = MOOD_OPTIONS.find(m => m.id === moodId);
+      if (!found) return;
+      appState.selectedMood = found;
+
+      // 更新按鈕選中樣式
+      document.querySelectorAll('.mood-btn').forEach(btn => {
+        btn.className = 'mood-btn btn-bouncy p-3.5 sm:p-4 rounded-2xl bg-cream border-2 border-transparent hover:border-warmOrange flex flex-col items-center justify-center gap-1.5 shadow-sm';
+      });
+      const activeBtn = document.getElementById(`mood-btn-${moodId}`);
+      activeBtn.className = `mood-btn btn-bouncy p-3.5 sm:p-4 rounded-2xl ${found.bg} border-4 ${found.border} flex flex-col items-center justify-center gap-1.5 shadow-md scale-105`;
+
+      const badge = document.getElementById('selected-mood-badge');
+      badge.textContent = `目前心情：${found.emoji} ${found.label}`;
+      badge.className = 'text-sm sm:text-base font-extrabold px-3.5 py-1 rounded-full bg-warmOrange text-cocoaText';
+
+      playChimeTone(587.33, 0.35);
+    }
+
+    function selectBattery(level) {
+      appState.beforeBattery = level;
+      const cells = document.querySelectorAll('.battery-cell');
+      const container = document.getElementById('battery-container');
+      const statusText = document.getElementById('battery-status-text');
+      const previewText = document.getElementById('recommended-preview');
+
+      // 決定電池顏色與推薦模式
+      let fillClass = 'bg-amberAccent text-white';
+      let glowClass = 'battery-glow-mid';
+      let desc = '有點緊繃（3 格）';
+      let recMode = '4444';
+      let recName = '「4-4-4-4 方塊穩定呼吸」';
+
+      if (level <= 2) {
+        fillClass = 'bg-coralAccent text-white';
+        glowClass = 'battery-glow-low';
+        desc = level === 1 ? '電量極低・非常焦慮（1 格）' : '電量偏低・有點緊張（2 格）';
+        recMode = '478';
+        recName = '「4-7-8 深層安撫呼吸」';
+      } else if (level >= 4) {
+        fillClass = 'bg-mintAccent text-white';
+        glowClass = 'battery-glow-high';
+        desc = level === 4 ? '狀態不錯（4 格）' : '能量滿滿（5 格）';
+        recMode = '33';
+        recName = '「3-3 元氣快充呼吸」';
+      }
+
+      appState.breathingMode = recMode;
+
+      cells.forEach(cell => {
+        const cellLvl = Number(cell.dataset.level);
+        if (cellLvl <= level) {
+          cell.className = `battery-cell btn-bouncy w-12 h-20 sm:w-16 sm:h-24 rounded-2xl border-2 border-white flex flex-col items-center justify-center font-black text-xl shadow-sm transition-all ${fillClass}`;
+        } else {
+          cell.className = 'battery-cell btn-bouncy w-12 h-20 sm:w-16 sm:h-24 rounded-2xl border-2 border-cocoaText/15 bg-white/70 text-cocoaMuted flex flex-col items-center justify-center font-black text-xl transition-all';
+        }
+      });
+
+      container.className = `flex items-center gap-2 sm:gap-3 p-3 sm:p-4 rounded-3xl border-4 border-cocoaText/80 bg-cream transition-all duration-300 ${glowClass}`;
+      statusText.textContent = desc;
+      previewText.innerHTML = `系統將為你準備：<span class="text-coralAccent font-black">${recName}</span>`;
+
+      playChimeTone(350 + level * 70, 0.3);
+    }
+
+    // 語音小樹洞 (Web Speech Recognition)
+    let recognition = null;
+    let isRecording = false;
+
+    function initSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        // 優雅降級
+        document.getElementById('speech-btn-wrapper').classList.add('hidden');
+        document.getElementById('speech-fallback-hint').classList.remove('hidden');
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'zh-TW';
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      recognition.onstart = () => {
+        isRecording = true;
+        const btn = document.getElementById('voice-record-btn');
+        btn.classList.add('mic-recording', 'from-coralAccent', 'to-coralAccent', 'text-white');
+        document.getElementById('mic-icon').className = 'fa-solid fa-ear-listen text-xl text-white';
+        document.getElementById('mic-btn-text').textContent = '正在聆聽中...說完請點停止';
+      };
+
+      recognition.onresult = (event) => {
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        const textarea = document.getElementById('worry-textarea');
+        textarea.value = transcript;
+      };
+
+      recognition.onerror = () => {
+        stopRecordingUI();
+        showToast('沒有聽到聲音喔，再試一次或直接點標籤吧！', '🎤');
+      };
+
+      recognition.onend = () => {
+        stopRecordingUI();
+      };
+    }
+
+    function stopRecordingUI() {
+      isRecording = false;
+      const btn = document.getElementById('voice-record-btn');
+      btn.classList.remove('mic-recording', 'from-coralAccent', 'to-coralAccent', 'text-white');
+      document.getElementById('mic-icon').className = 'fa-solid fa-microphone text-xl text-coralAccent';
+      document.getElementById('mic-btn-text').textContent = '點擊說出你的煩惱';
+    }
+
+    function toggleSpeechRecognition() {
+      if (!recognition) return;
+      if (isRecording) {
+        recognition.stop();
+      } else {
+        try {
+          recognition.start();
+        } catch (e) {
+          stopRecordingUI();
+        }
+      }
+    }
+
+    function addWorryTag(tagText) {
+      const textarea = document.getElementById('worry-textarea');
+      const current = textarea.value.trim();
+      if (current.includes(tagText)) return;
+      textarea.value = current ? `${current}、${tagText}` : tagText;
+      playChimeTone(659.25, 0.25);
+    }
+
+    function selectIllusCard(btnElement, cardName) {
+      appState.selectedIllus = cardName;
+      document.querySelectorAll('.illus-card').forEach(el => {
+        el.classList.remove('bg-warmOrange/60', 'border-amberAccent', 'scale-105');
+        el.classList.add('bg-cream', 'border-transparent');
+      });
+      btnElement.classList.remove('bg-cream', 'border-transparent');
+      btnElement.classList.add('bg-warmOrange/60', 'border-amberAccent', 'scale-105');
+      playChimeTone(587.33, 0.3);
+      showToast(`已選擇「${cardName}」陪伴你充電！`, '🌟');
+    }
+
+    function handleImageUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const previewImg = document.getElementById('photo-preview-img');
+        const previewBox = document.getElementById('photo-preview-box');
+        previewImg.src = e.target.result;
+        previewBox.classList.remove('hidden');
+        playSuccessFanfare();
+        showToast('已把卡關的題目交給充電站保管囉！', '🛡️');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearUploadedPhoto() {
+      document.getElementById('problem-photo-input').value = '';
+      document.getElementById('photo-preview-box').classList.add('hidden');
+      document.getElementById('photo-preview-img').src = '';
+    }
+
+    // ==========================================
+    // 6. 步驟切換與導覽控制
+    // ==========================================
+    function goToStep(stepNumber) {
+      // 若離開步驟 2，停止呼吸計時器
+      if (appState.currentStep === 2 && stepNumber !== 2) {
+        stopBreathingLoop();
+      }
+
+      appState.currentStep = stepNumber;
+      [1, 2, 3].forEach(num => {
+        const section = document.getElementById(`section-step-${num}`);
+        const indicator = document.getElementById(`step-indicator-${num}`);
+        if (num === stepNumber) {
+          section.classList.remove('hidden');
+          indicator.className = 'step-pill flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-2xl bg-warmOrange text-cocoaText font-extrabold text-sm sm:text-base shadow-sm transition-all scale-105';
+        } else {
+          section.classList.add('hidden');
+          indicator.className = 'step-pill flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-2xl bg-white/70 text-cocoaMuted font-bold text-sm sm:text-base transition-all';
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startBreathingStep() {
+      // 確保 AudioContext 在使用者點擊時解鎖
+      getAudioContext();
+
+      if (!appState.selectedMood) {
+        // 自動貼心預設「緊張」或提示
+        selectMood('nervous');
+      }
+
+      appState.completedCycles = 0;
+      document.getElementById('cycle-counter').textContent = '0';
+      selectBreathingMode(appState.breathingMode, true);
+      goToStep(2);
+
+      // 自動啟動呼吸引導
+      setTimeout(() => {
+        startBreathingLoop();
+      }, 450);
+    }
+
+    // ==========================================
+    // 7. 步驟 2：自動分流呼吸引導與泡泡精靈引擎
+    // ==========================================
+    let phaseIndex = 0;
+    let secondsRemaining = 0;
+
+    function selectBreathingMode(modeKey, isAuto = false) {
+      const wasRunning = appState.isBreathingRunning;
+      stopBreathingLoop();
+
+      appState.breathingMode = modeKey;
+      const modeConfig = BREATHING_MODES[modeKey];
+
+      document.getElementById('current-mode-title').textContent = modeConfig.title;
+      document.getElementById('auto-recommend-badge').textContent = isAuto
+        ? '✨ 依據你的電量自動推薦'
+        : '🎯 手動切換呼吸模式';
+
+      // 更新模式按鈕外觀
+      ['478', '4444', '33'].forEach(key => {
+        const btn = document.getElementById(`mode-btn-${key}`);
+        if (key === modeKey) {
+          btn.className = 'mode-switch-btn btn-bouncy p-3 rounded-2xl border-2 border-coralAccent bg-softPink/70 text-cocoaText text-left shadow-sm transition-all';
+        } else {
+          btn.className = 'mode-switch-btn btn-bouncy p-3 rounded-2xl border-2 border-warmOrange/40 bg-cream text-cocoaMuted text-left transition-all';
+        }
+      });
+
+      resetBubbleVisual();
+
+      if (wasRunning) {
+        startBreathingLoop();
+      }
+    }
+
+    function resetBubbleVisual() {
+      const bubble = document.getElementById('breathing-bubble');
+      bubble.style.transitionDuration = '0.6s';
+      bubble.style.transform = 'scale(1)';
+      document.getElementById('bubble-face').textContent = '😊';
+      document.getElementById('breath-timer-display').textContent = 'Ready';
+      document.getElementById('breath-phase-label').textContent = '準備好囉！';
+      document.getElementById('breath-voice-subtitle').textContent = '跟著泡泡精靈的節奏一起深呼吸';
+    }
+
+    function toggleBreathingLoop() {
+      if (appState.isBreathingRunning) {
+        stopBreathingLoop();
+      } else {
+        startBreathingLoop();
+      }
+    }
+
+    function startBreathingLoop() {
+      if (appState.isBreathingRunning) return;
+      getAudioContext();
+      appState.isBreathingRunning = true;
+
+      const btn = document.getElementById('breath-play-pause-btn');
+      btn.classList.replace('bg-mintAccent', 'bg-coralAccent');
+      document.getElementById('breath-play-icon').className = 'fa-solid fa-pause';
+      document.getElementById('breath-play-text').textContent = '暫停練習';
+
+      phaseIndex = 0;
+      enterBreathPhase(phaseIndex);
+
+      appState.breathTimerId = setInterval(() => {
+        secondsRemaining--;
+        if (secondsRemaining > 0) {
+          document.getElementById('breath-timer-display').textContent = `${secondsRemaining} 秒`;
+        } else {
+          // 進入下一個呼吸階段
+          const modeConfig = BREATHING_MODES[appState.breathingMode];
+          phaseIndex++;
+          if (phaseIndex >= modeConfig.phases.length) {
+            phaseIndex = 0;
+            appState.completedCycles++;
+            document.getElementById('cycle-counter').textContent = appState.completedCycles;
+
+            if (appState.completedCycles === 2) {
+              showToast('太棒了！你已經完成 2 圈充電，可以繼續或點「完成充電」囉！', '🎉');
+            }
+          }
+          enterBreathPhase(phaseIndex);
+        }
+      }, 1000);
+    }
+
+    function enterBreathPhase(idx) {
+      const modeConfig = BREATHING_MODES[appState.breathingMode];
+      const phase = modeConfig.phases[idx];
+      secondsRemaining = phase.duration;
+
+      // 更新文字與倒數
+      document.getElementById('breath-phase-label').textContent = phase.name;
+      document.getElementById('breath-voice-subtitle').textContent = phase.tts;
+      document.getElementById('breath-timer-display').textContent = `${secondsRemaining} 秒`;
+      document.getElementById('bubble-face').textContent = phase.emoji;
+
+      // 更新泡泡精靈平滑縮放與顏色光暈
+      const bubble = document.getElementById('breathing-bubble');
+      bubble.style.transitionDuration = `${phase.duration}s`;
+      bubble.style.transform = `scale(${phase.scale})`;
+      bubble.className = `w-40 h-40 sm:w-44 sm:h-44 rounded-full bg-gradient-to-br ${phase.color} flex flex-col items-center justify-center shadow-float border-4 border-white select-none`;
+
+      // 播放提示音與語音朗讀
+      playChimeTone(phase.pitch, 0.9);
+      speakText(phase.tts);
+    }
+
+    function stopBreathingLoop() {
+      appState.isBreathingRunning = false;
+      if (appState.breathTimerId) {
+        clearInterval(appState.breathTimerId);
+        appState.breathTimerId = null;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+
+      const btn = document.getElementById('breath-play-pause-btn');
+      if (btn) {
+        btn.classList.replace('bg-coralAccent', 'bg-mintAccent');
+        document.getElementById('breath-play-icon').className = 'fa-solid fa-play';
+        document.getElementById('breath-play-text').textContent = '繼續呼吸引導';
+      }
+    }
+
+    function finishBreathingStep() {
+      stopBreathingLoop();
+      playSuccessFanfare();
+
+      // 設定充電前對照資訊
+      const beforeMoodEmoji = appState.selectedMood ? appState.selectedMood.emoji : '🙂';
+      document.getElementById('compare-before-emoji').textContent = beforeMoodEmoji;
+      document.getElementById('compare-before-text').textContent = `${appState.beforeBattery} 格電`;
+
+      // 重設充電後電池顯示
+      appState.afterBattery = null;
+      document.querySelectorAll('.after-battery-cell').forEach(cell => {
+        cell.className = 'after-battery-cell btn-bouncy w-12 h-16 sm:w-14 sm:h-20 rounded-2xl border-2 border-cocoaText/20 bg-white/70 text-cocoaMuted font-black text-lg';
+      });
+      document.getElementById('compare-after-emoji').textContent = '🌟';
+      document.getElementById('compare-after-text').textContent = '請點選上方電池';
+      document.getElementById('compare-diff-badge').textContent = '✨ 測測看現在幾格電！';
+
+      goToStep(3);
+      speakText('太棒了！你剛剛完成了呼吸充電。現在重新感覺一下，你的電量變幾格了呢？');
+    }
+
+    // ==========================================
+    // 8. 步驟 3：充電前後對照與翻牌打氣卡
+    // ==========================================
+    function selectAfterBattery(level) {
+      appState.afterBattery = level;
+      const cells = document.querySelectorAll('.after-battery-cell');
+      const container = document.getElementById('after-battery-container');
+
+      let fillClass = 'bg-mintAccent text-white';
+      let glowClass = 'battery-glow-high';
+      if (level <= 2) {
+        fillClass = 'bg-coralAccent text-white';
+        glowClass = 'battery-glow-low';
+      } else if (level === 3) {
+        fillClass = 'bg-amberAccent text-white';
+        glowClass = 'battery-glow-mid';
+      }
+
+      cells.forEach(cell => {
+        const cellLvl = Number(cell.dataset.afterLevel);
+        if (cellLvl <= level) {
+          cell.className = `after-battery-cell btn-bouncy w-12 h-16 sm:w-14 sm:h-20 rounded-2xl border-2 border-white font-black text-lg shadow-sm ${fillClass}`;
+        } else {
+          cell.className = 'after-battery-cell btn-bouncy w-12 h-16 sm:w-14 sm:h-20 rounded-2xl border-2 border-cocoaText/15 bg-white/70 text-cocoaMuted font-black text-lg';
+        }
+      });
+
+      container.className = `flex items-center gap-2 sm:gap-3 p-3 rounded-3xl border-4 border-cocoaText/80 bg-cream transition-all duration-300 ${glowClass}`;
+
+      // 更新對照卡片
+      const diff = level - appState.beforeBattery;
+      const afterEmojiEl = document.getElementById('compare-after-emoji');
+      const afterTextEl = document.getElementById('compare-after-text');
+      const diffBadge = document.getElementById('compare-diff-badge');
+      const msgEl = document.getElementById('compare-encouragement-msg');
+
+      afterTextEl.textContent = `${level} 格電`;
+
+      if (diff > 0) {
+        afterEmojiEl.textContent = '🚀';
+        diffBadge.textContent = `⚡ 能量上升 +${diff} 格！`;
+        diffBadge.className = 'inline-block px-4 py-2 rounded-full bg-mintAccent text-white font-black text-base sm:text-lg shadow-sm mb-1';
+        msgEl.textContent = '太厲害了！深呼吸真的幫你把能量充回來囉！';
+        playSuccessFanfare();
+        speakText(`哇！你的能量增加了 ${diff} 格！深呼吸真的很有幫助喔！`);
+      } else if (diff === 0) {
+        afterEmojiEl.textContent = '😊';
+        diffBadge.textContent = '🌿 能量穩定維持中！';
+        diffBadge.className = 'inline-block px-4 py-2 rounded-full bg-warmOrange text-cocoaText font-black text-base sm:text-lg shadow-sm mb-1';
+        msgEl.textContent = '穩穩的也很棒！你已經把呼吸節奏調整得很好了！';
+        playChimeTone(659.25, 0.5);
+        speakText('穩穩的也很棒！你已經準備好面對接下來的挑戰囉！');
+      } else {
+        afterEmojiEl.textContent = '🤗';
+        diffBadge.textContent = '💛 給努力的自己一個抱抱';
+        diffBadge.className = 'inline-block px-4 py-2 rounded-full bg-softPink text-cocoaText font-black text-base sm:text-lg shadow-sm mb-1';
+        msgEl.textContent = '覺得還是有點緊張也沒關係，翻開下面的打氣卡拿點勇氣吧！';
+        playChimeTone(523.25, 0.5);
+        speakText('覺得還是有點緊張也沒關係，翻開下面的魔法打氣卡吧！');
+      }
+    }
+
+    function toggleFlipCard(cardId) {
+      const card = document.getElementById(cardId);
+      const isFlipped = card.classList.toggle('flipped');
+      playChimeTone(isFlipped ? 659.25 : 523.25, 0.35);
+
+      if (isFlipped) {
+        if (cardId === 'flip-card-teacher') {
+          speakTeacherQuote();
+        } else if (cardId === 'flip-card-strategy') {
+          speakStrategyQuote();
+        }
+      }
+    }
+
+    function pickRandomCards(withSound = true) {
+      // 將卡片翻回正面
+      document.getElementById('flip-card-teacher').classList.remove('flipped');
+      document.getElementById('flip-card-strategy').classList.remove('flipped');
+
+      appState.currentTeacherQuoteIndex = (appState.currentTeacherQuoteIndex + 1) % TEACHER_QUOTES.length;
+      appState.currentStrategyQuoteIndex = (appState.currentStrategyQuoteIndex + 1) % STRATEGY_QUOTES.length;
+
+      setTimeout(() => {
+        document.getElementById('teacher-quote-text').textContent = TEACHER_QUOTES[appState.currentTeacherQuoteIndex];
+        document.getElementById('strategy-quote-text').textContent = STRATEGY_QUOTES[appState.currentStrategyQuoteIndex];
+      }, 200);
+
+      if (withSound) {
+        playChimeTone(587.33, 0.3);
+        showToast('已為你換好一組新的能量魔法卡！', '🃏');
+      }
+    }
+
+    function drawNewCards() {
+      pickRandomCards(true);
+    }
+
+    function speakTeacherQuote() {
+      const text = document.getElementById('teacher-quote-text').textContent;
+      speakText(text);
+    }
+
+    function speakStrategyQuote() {
+      const text = document.getElementById('strategy-quote-text').textContent;
+      speakText(text);
+    }
+
+    function repeatBreathing() {
+      appState.completedCycles = 0;
+      document.getElementById('cycle-counter').textContent = '0';
+      resetBubbleVisual();
+      goToStep(2);
+      setTimeout(() => startBreathingLoop(), 400);
+    }
+
+    function resetAllCheckIn() {
+      stopBreathingLoop();
+      appState.selectedMood = null;
+      appState.afterBattery = null;
+      appState.selectedIllus = null;
+      document.getElementById('worry-textarea').value = '';
+      clearUploadedPhoto();
+
+      document.querySelectorAll('.mood-btn').forEach(btn => {
+        btn.className = 'mood-btn btn-bouncy p-3.5 sm:p-4 rounded-2xl bg-cream border-2 border-transparent hover:border-warmOrange flex flex-col items-center justify-center gap-1.5 shadow-sm';
+      });
+      document.getElementById('selected-mood-badge').textContent = '尚未選擇';
+      document.getElementById('selected-mood-badge').className = 'text-sm sm:text-base font-bold px-3 py-1 rounded-full bg-cream border border-warmOrange text-cocoaMuted';
+
+      document.querySelectorAll('.illus-card').forEach(el => {
+        el.classList.remove('bg-warmOrange/60', 'border-amberAccent', 'scale-105');
+        el.classList.add('bg-cream', 'border-transparent');
+      });
+
+      selectBattery(3);
+      goToStep(1);
+      showToast('歡迎再次來到考前充電站！', '🔋');
+    }
+  </script>
+</body>
+</html>
