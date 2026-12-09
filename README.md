@@ -10,7 +10,7 @@
 | 組別 | 第 ＿ 組 |
 | 小組成員 | T11455102吳欣凝 / T11455106洪翊瑄 / T11455107謝侑恩 / T11455110楊采霖 / T11455111楊琇淳 / T11455112鄭琇文 |
 | Repo 網址 | https://github.com/tuts00268-maker/EXIT-06 |
-| 線上展示 | （部署後填寫，例如 GitHub Pages 網址） |
+| 線上展示 | https://exit-06.vercel.app/ （備用：https://tuts00268-maker.github.io/EXIT-06/） |
 
 ---
 
@@ -54,7 +54,7 @@ flowchart LR
 | 前端 | HTML／CSS／JavaScript（Tailwind CSS）、PWA 可安裝於手機主畫面 |
 | 圖表 | Chart.js |
 | 後端／資料庫 | Firebase Authentication、Cloud Firestore |
-| 部署 | GitHub Pages 或 Firebase Hosting |
+| 部署 | Vercel（正式網址，可執行後端）；GitHub Pages 為備用（僅靜態網頁） |
 | APP 封裝（選用） | Capacitor 打包為 Android APP |
 
 ## 🔒 隱私與安全設計

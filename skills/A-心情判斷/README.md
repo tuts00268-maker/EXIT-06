@@ -56,7 +56,8 @@ flowchart LR
 - [ ] 用 AI 模型實際測試
 - [ ] 串接 AI 模型與網頁
 - [ ] 整合 B～F 功能
-- [ ] 雲端資料庫與 Vercel 部署
+- [x] 網頁部署：https://exit-06.vercel.app/
+- [ ] 雲端資料庫
 
 ## 檔案
 - `SKILL.md`：skill 本體
