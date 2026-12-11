@@ -51,6 +51,22 @@ function compute_(rows) {
   };
 }
 
+// 在原始資料右邊補上 I～K 三個輔助欄位（只填已經有資料的列）
+function fillHelperColumns() {
+  const data = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  data.getRange(1, 9, 1, 3).setValues([["前後同心情", "同心情強度變化", "由負向變平穩或開心"]]).setFontWeight("bold");
+  const n = data.getLastRow() - 1;
+  if (n < 1) return;
+  const values = data.getRange(2, 1, n, 8).getValues().map((r) => {
+    if (r[2] === "") return ["", "", ""];
+    const same = r[2] === r[5];
+    const change = same ? Number(r[6]) - Number(r[3]) : "";            // 負數代表減弱
+    const recovered = NEG_.includes(r[2]) ? (NEG_.includes(r[5]) ? "否" : "是") : "";  // 充電前不是負向就留白
+    return [same ? "是" : "否", change, recovered];
+  });
+  data.getRange(2, 9, n, 3).setValues(values);
+}
+
 function writeTable_(sheet, row, title, header, body) {
   sheet.getRange(row, 1).setValue(title).setFontWeight("bold").setFontSize(12);
   sheet.getRange(row + 1, 1, 1, header.length).setValues([header]).setFontWeight("bold").setBackground("#e9e0ff");
@@ -59,6 +75,7 @@ function writeTable_(sheet, row, title, header, body) {
 }
 
 function analyze() {
+  fillHelperColumns();
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let rows = ss.getSheets()[0].getDataRange().getValues().slice(1).filter((r) => r[2] !== "");
   if (ANALYZE_FROM) {

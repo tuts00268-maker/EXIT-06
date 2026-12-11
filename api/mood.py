@@ -18,7 +18,10 @@ MAX_TEXT = 200
 TIMEOUT = 8
 
 # 模型名稱會隨時間更換，可在 Vercel 設定 GEMINI_MODEL 指定，否則依序嘗試
-CANDIDATE_MODELS = ["gemini-3.6-flash", "gemini-flash-latest", "gemini-2.5-flash"]
+CANDIDATE_MODELS = [
+    "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-flash-lite-latest",
+    "gemini-flash-latest", "gemini-2.5-flash",
+]
 _working_model = None
 
 # 與 js/mood.js 相同的危險訊號詞，命中就不送給 AI，直接請孩子找大人
@@ -97,6 +100,15 @@ def call_gemini(model, api_key, text, context):
     return json.loads(raw)
 
 
+def quota_info(error):
+    """從 429 回應取出超過的是哪一種額度（例如每分鐘或每天），不含任何金鑰。"""
+    try:
+        details = json.load(error)["error"]["details"]
+        return [f'{v.get("quotaId")}={v.get("quotaValue")}' for d in details for v in d.get("violations", [])]
+    except Exception:
+        return []
+
+
 def analyze(text, context=None, api_key=None, gemini=call_gemini):
     """回傳 (HTTP 狀態碼, 內容)。gemini 參數方便測試時替換。"""
     global _working_model
@@ -121,8 +133,11 @@ def analyze(text, context=None, api_key=None, gemini=call_gemini):
             _working_model = model
             return 200, result
         except urllib.error.HTTPError as e:
-            tried.append([model, e.code])
-            if e.code in (400, 404):  # 模型不存在或不可用，換下一個
+            tried.append([model, e.code] + quota_info(e))
+            # 400/404：模型不可用；429：這個模型的額度用完（各模型分開計算）；503：暫時忙碌
+            if e.code in (400, 404, 429, 503):
+                if model == _working_model:
+                    _working_model = None
                 continue
             return 502, {"error": "gemini http error", "tried": tried}
         except (ValueError, KeyError, IndexError, json.JSONDecodeError):
