@@ -77,12 +77,39 @@ function renderPickers() {
 }
 
 // ---- A：打字／語音 ----
-$("#analyze").onclick = () => {
+// 先問後端的 AI（Gemini）；後端不通、金鑰沒設或回傳怪怪的，就用瀏覽器內的規則版
+async function judgeMood(text) {
+  const local = analyzeMood(text);
+  if (local.alert) return { ...local, source: "rules" };  // 危險訊號不送出去
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 9000);
+    const res = await fetch("api/mood", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+      signal: ctrl.signal,
+    });
+    clearTimeout(timer);
+    if (!res.ok) throw new Error(res.status);
+    const ai = await res.json();
+    if (!ai.reply) throw new Error("bad");
+    return ai;
+  } catch {
+    return { ...local, source: "rules" };
+  }
+}
+
+$("#analyze").onclick = async () => {
   const text = $("#said").value;
   if (!text.trim()) return $("#said").focus();
-  const r = analyzeMood(text);
+  $("#analyze").disabled = true;
   $("#reply").hidden = false;
+  $("#reply").textContent = "我正在聽…";
+  const r = await judgeMood(text);
+  $("#analyze").disabled = false;
   $("#reply").textContent = r.reply;
+  $("#reply").title = r.source === "gemini" ? "由 AI 判斷" : "由簡易規則判斷";
   speak(r.reply);
   if (r.alert) {
     // 危險訊號：停止一般流程，不推薦工具
@@ -90,8 +117,13 @@ $("#analyze").onclick = () => {
     renderPickers();
     return;
   }
-  state.pre = { mood: r.mood, intensity: r.intensity };
-  state.stuck = r.tool === "卡關策略卡";
+  if (r.mood && r.intensity) {
+    state.pre = { mood: r.mood, intensity: r.intensity };
+    state.stuck = r.tool === "卡關策略卡";
+  } else {
+    state.pre = {};  // 聽不出來，請孩子自己點
+    state.stuck = false;
+  }
   renderPickers();
 };
 

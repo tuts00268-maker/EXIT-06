@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/mood.py": {
+      "includeFiles": "skills/A-心情判斷/SKILL.md"
+    }
+  }
+}
