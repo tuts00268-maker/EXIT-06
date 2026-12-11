@@ -17,7 +17,7 @@ const RECORDS = "exit06_app_records";
 const QUOTES = "exit06_app_quotes";
 
 let state;
-const fresh = () => ({ pre: {}, post: {}, tool: null, stuck: false });
+const fresh = () => ({ pre: {}, post: {}, tool: null, stuck: false, source: "manual", edited: false });
 
 function speak(text) {
   if (!window.speechSynthesis) return;
@@ -60,7 +60,7 @@ function renderPickers() {
     box.replaceChildren(...Object.entries(MOODS).map(([mood, face]) => {
       const b = el("button", face, state[key].mood === mood ? "on" : "");
       b.append(el("b", mood));
-      b.onclick = () => { state[key].mood = mood; renderPickers(); };
+      b.onclick = () => { if (key === "pre") state.edited = true; state[key].mood = mood; renderPickers(); };
       return b;
     }));
   });
@@ -68,7 +68,7 @@ function renderPickers() {
     const key = box.dataset.pick;
     box.replaceChildren(el("span", "多強烈？"), ...[1, 2, 3, 4, 5].map((n) => {
       const b = el("button", n, n <= (state[key].intensity || 0) ? "fill" : "");
-      b.onclick = () => { state[key].intensity = n; renderPickers(); };
+      b.onclick = () => { if (key === "pre") state.edited = true; state[key].intensity = n; renderPickers(); };
       return b;
     }));
   });
@@ -120,6 +120,8 @@ $("#analyze").onclick = async () => {
   if (r.mood && r.intensity) {
     state.pre = { mood: r.mood, intensity: r.intensity };
     state.stuck = r.tool === "卡關策略卡";
+    state.source = r.source === "gemini" ? "gemini" : "rules";
+    state.edited = false;
   } else {
     state.pre = {};  // 聽不出來，請孩子自己點
     state.stuck = false;
@@ -284,8 +286,34 @@ $("#go-result").onclick = () => {
   $("#analysis").textContent = compare(state);
   $("#feedback").textContent = feedback(state);
   save(RECORDS, [...load(RECORDS), { time: Date.now(), pre: state.pre, post: state.post, tool: state.tool }]);
+  sendRecord();
   go(4);
 };
+
+// 隨機代號：只用來分辨是不是同一台裝置，不含任何個資
+function deviceId() {
+  let id = localStorage.getItem("exit06_device_id");
+  if (!/^[a-z0-9]{6,16}$/.test(id || "")) {
+    id = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => (b % 36).toString(36)).join("");
+    localStorage.setItem("exit06_device_id", id);
+  }
+  return id;
+}
+
+// 送到雲端試算表；失敗不影響孩子使用（本機仍有紀錄）
+function sendRecord() {
+  fetch("api/record", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      id: deviceId(),
+      preMood: state.pre.mood, preIntensity: state.pre.intensity,
+      tool: state.tool,
+      postMood: state.post.mood, postIntensity: state.post.intensity,
+      source: state.source, edited: state.edited,
+    }),
+  }).catch(() => {});
+}
 
 function bar(label, value, max) {
   const row = el("div", null, "bar");
@@ -312,15 +340,33 @@ function restart() {
 $("#restart").onclick = restart;
 
 // ---- F：老師端（只顯示匿名統計）----
-function renderTeacher() {
-  const records = load(RECORDS);
-  const counts = Object.keys(MOODS).map((m) => [m, records.filter((r) => r.pre.mood === m).length]);
-  const max = Math.max(...counts.map(([, n]) => n));
-  $("#stats").replaceChildren(el("p", `共 ${records.length} 次充電（充電前心情）`), ...counts.map(([m, n]) => bar(`${MOODS[m]} ${m}`, n, max)));
-  const negative = records.filter((r) => NEGATIVE.includes(r.pre.mood)).length;
-  $("#advice").textContent = !records.length ? "還沒有紀錄。請先到學生端完成一次充電。"
-    : negative / records.length >= 0.5 ? "一半以上是負向心情，建議考前留幾分鐘一起呼吸，並放慢節奏。"
+function drawStats(total, moods, tools, note) {
+  const max = (o) => Math.max(1, ...Object.values(o));
+  $("#stats-note").textContent = note;
+  $("#stats").replaceChildren(
+    el("p", `共 ${total} 次充電（充電前心情）`),
+    ...Object.entries(moods).map(([m, n]) => bar(`${MOODS[m]} ${m}`, n, max(moods))),
+    el("p", "使用的工具"),
+    ...Object.entries(tools).map(([t, n]) => bar(t, n, max(tools))));
+  const negative = NEGATIVE.reduce((sum, m) => sum + (moods[m] || 0), 0);
+  $("#advice").textContent = !total ? "還沒有紀錄。請先到學生端完成一次充電。"
+    : negative / total >= 0.5 ? "一半以上是負向心情，建議考前留幾分鐘一起呼吸，並放慢節奏。"
     : "整體心情平穩，可以繼續肯定孩子的努力過程。";
+}
+
+async function renderTeacher() {
+  const records = load(RECORDS);
+  const count = (key, list, pick) => Object.fromEntries(list.map((x) => [x, records.filter((r) => pick(r) === x).length]));
+  drawStats(records.length, count("pre", Object.keys(MOODS), (r) => r.pre.mood),
+    count("tool", ["呼吸泡泡", "打氣小語", "卡關策略卡"], (r) => r.tool), "雲端資料讀取中…目前先顯示這台裝置的匿名紀錄。");
+  try {
+    const res = await fetch("api/records");
+    const cloud = await res.json();
+    if (!res.ok || !cloud.configured) throw new Error("no cloud");
+    drawStats(cloud.total, cloud.preMoods, cloud.tools, "資料來自雲端試算表，是所有使用者的匿名統計。");
+  } catch {
+    $("#stats-note").textContent = "目前只統計「這台裝置」上的匿名紀錄（雲端資料庫尚未連上）。";
+  }
   $("#quote-list").replaceChildren(...load(QUOTES).map((q, i) => {
     const li = el("li", q + " ");
     const del = el("button", "刪除");
