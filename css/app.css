@@ -51,11 +51,13 @@ textarea{margin-bottom:10px;resize:vertical}
 .tools button:nth-child(2){background:var(--yellow)}
 .tools button:nth-child(3){background:var(--mint)}
 #bubble{width:170px;height:170px;margin:38px auto;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 9%,#ffd6e5 30%,#d5c6ff);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;transform:scale(.75);transition:transform 1s ease-in-out}
-#cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-#cards button{border-radius:24px;min-height:96px;padding:10px;background:var(--lav)}
-#cards button::before{content:"🎁";display:block;font-size:26px}
-#cards button.open{background:var(--mint)}
-#cards button.open::before{content:"🌟"}
+#card-cats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+#card-cats button{border-radius:24px;padding:10px;background:var(--lav);border:3px solid transparent;font-size:28px;line-height:1.4}
+#card-cats b{display:block;font-size:17px}
+#card-cats small{display:block;font-size:13px}
+#card-cats button.on{border-color:var(--pink-deep);background:var(--mint)}
+#card-view{margin-top:14px;background:#fcfaff;border:3px dashed #cdbcf5;border-radius:26px;padding:4px 18px 14px}
+#card-steps li{margin:6px 0;font-size:20px}
 #preview{display:block;max-width:100%;border-radius:22px;margin-top:10px}
 #compare,#stats{margin:12px 0}
 .bar{display:grid;grid-template-columns:110px 1fr 40px;gap:8px;align-items:center;margin:10px 0;font-size:16px}

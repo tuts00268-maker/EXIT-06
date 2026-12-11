@@ -82,8 +82,19 @@
 
     <div class="card tool" data-panel="卡關策略卡">
       <h2>卡關策略卡</h2>
-      <p class="hint">點卡片翻開一個小方法</p>
-      <div id="cards"></div>
+      <p class="hint">哪一種最像你現在？點一下抽一張 30 秒小方法。</p>
+      <div id="card-cats"></div>
+      <div id="card-view" hidden>
+        <h3 id="card-title"></h3>
+        <p id="card-comfort" class="bubble"></p>
+        <ol id="card-steps"></ol>
+        <div class="row">
+          <button id="card-start" class="btn primary">開始 30 秒</button>
+          <button id="card-speak" class="btn">🔊 念給我聽</button>
+          <button id="card-next" class="btn">換一張</button>
+        </div>
+        <p id="card-done" class="hint" aria-live="polite"></p>
+      </div>
       <h3>📷 卡住的題目（選用）</h3>
       <p class="hint">照片只顯示在這台裝置，不會上傳或儲存。</p>
       <input type="file" id="photo" accept="image/*" capture="environment">
@@ -172,6 +183,7 @@
 </aside>
 
 <script src="js/mood.js"></script>
+<script src="js/cards.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

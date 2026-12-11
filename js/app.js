@@ -107,6 +107,7 @@ $("#analyze").onclick = async () => {
   $("#reply").hidden = false;
   $("#reply").textContent = "我正在聽…";
   const r = await judgeMood(text);
+  const category = guessCategory(text);
   $("#analyze").disabled = false;
   $("#reply").textContent = r.reply;
   $("#reply").title = r.source === "gemini" ? "由 AI 判斷" : "由簡易規則判斷";
@@ -120,6 +121,7 @@ $("#analyze").onclick = async () => {
   if (r.mood && r.intensity) {
     state.pre = { mood: r.mood, intensity: r.intensity };
     state.stuck = r.tool === "卡關策略卡";
+    state.card = category;
     state.source = r.source === "gemini" ? "gemini" : "rules";
     state.edited = false;
   } else {
@@ -150,6 +152,7 @@ $("#go-charge").onclick = () => {
   selectPattern(NEGATIVE.includes(mood) && intensity >= 4 ? 0 : NEGATIVE.includes(mood) && intensity === 3 ? 1 : 2);
   newQuote();
   selectTool(recommendTool(mood, intensity, state.stuck));
+  if (state.card) openStrategyCard(state.card);
   go(2);
 };
 
@@ -168,7 +171,7 @@ const PATTERNS = [
   { name: "方塊呼吸", phases: [["吸氣", 4, 1.25], ["停一下", 4, 1.25], ["吐氣", 4, 0.75], ["停一下", 4, 0.75]] },
   { name: "3-3 快充", phases: [["吸氣", 3, 1.25], ["吐氣", 3, 0.75]] },
 ];
-let pattern = 0, timer = null;
+let pattern = 0, timer = null, cardTimer = null;
 
 function selectPattern(i) {
   stopBreathing();
@@ -200,6 +203,7 @@ function runBreathing(rounds, onDone) {
 }
 
 function stopBreathing() {
+  stopCard();  // 換頁或換工具時，策略卡的計時也一起停
   clearTimeout(timer);
   timer = null;
   $("#bubble").style.transitionDuration = "1s";
@@ -237,12 +241,52 @@ $("#another").onclick = newQuote;
 $("#speak").onclick = () => speak($("#quote").textContent + $("#action").textContent);
 
 // ---- D：策略卡、拍照、想法扭蛋 ----
-const STRATEGIES = ["先跳過這題，等一下再回來", "把題目再讀一次，圈出重點", "把問題拆成小步驟", "先寫你知道的部分"];
-$("#cards").replaceChildren(...STRATEGIES.map((s, i) => {
-  const b = el("button", "第 " + (i + 1) + " 張");
-  b.onclick = () => { b.textContent = s; b.classList.add("open"); speak(s); };
-  return b;
+let currentCard = null;
+$("#card-cats").replaceChildren(...CARD_CATEGORIES.map((c) => {
+  const button = el("button", c.icon);
+  button.dataset.cat = c.id;
+  button.append(el("b", c.label), el("small", c.say));
+  button.onclick = () => openStrategyCard(c.id);
+  return button;
 }));
+
+// 給主畫面和救援機器人使用：打開某一類情境的策略卡
+function openStrategyCard(categoryId) {
+  stopCard();
+  const choices = CARDS.filter((c) => c.category === categoryId && c.id !== currentCard?.id);
+  if (!choices.length) return;
+  currentCard = pick(choices);
+  $$("#card-cats button").forEach((b) => b.classList.toggle("on", b.dataset.cat === categoryId));
+  $("#card-title").textContent = currentCard.title;
+  $("#card-comfort").textContent = currentCard.comfort;
+  $("#card-steps").replaceChildren(...currentCard.steps.map((step) => el("li", step)));
+  $("#card-view").hidden = false;
+}
+
+function stopCard() {
+  clearTimeout(cardTimer);
+  cardTimer = null;
+  $("#card-start").textContent = "開始 30 秒";
+  $("#card-done").textContent = "";
+}
+
+$("#card-start").onclick = () => {
+  if (cardTimer) return stopCard();
+  let left = 30;
+  const tick = () => {
+    if (left === 0) {
+      stopCard();
+      $("#card-done").textContent = "30 秒到了，你做得很好！";
+      return;
+    }
+    $("#card-start").textContent = `停止（${left--}）`;
+    cardTimer = setTimeout(tick, 1000);
+  };
+  $("#card-done").textContent = "";
+  tick();
+};
+$("#card-speak").onclick = () => speak(`${currentCard.comfort}。${currentCard.steps.join("。")}`);
+$("#card-next").onclick = () => openStrategyCard(currentCard.category);
 
 $("#photo").onchange = (e) => {
   const file = e.target.files[0];
@@ -333,7 +377,10 @@ function restart() {
   $("#photo").value = "";
   $("#thought").hidden = true;
   $("#quote").textContent = "";
-  $$("#cards button").forEach((b, i) => { b.textContent = "第 " + (i + 1) + " 張"; b.classList.remove("open"); });
+  stopCard();
+  currentCard = null;
+  $("#card-view").hidden = true;
+  $$("#card-cats button").forEach((b) => b.classList.remove("on"));
   renderPickers();
   go(1);
 }
@@ -417,6 +464,14 @@ function botBreathe() {
   runBreathing(2, botCheck); // 2 輪方塊呼吸 = 32 秒
 }
 
+function botCard(categoryId) {
+  closeBot();
+  if (step !== 2) { go(2); newQuote(); }
+  selectTool("卡關策略卡");
+  openStrategyCard(categoryId);
+  $("#card-view").scrollIntoView({ block: "center" });
+}
+
 const GROUND = ["找找看身邊 3 個藍色的東西。", "摸摸桌子，感覺它涼涼的嗎？", "仔細聽，周圍有什麼聲音？"];
 const botGround = (i) => botShow(`（${i + 1}/3）${GROUND[i]}`, [["做到了！", () => i < 2 ? botGround(i + 1) : botCheck()]]);
 
@@ -434,6 +489,7 @@ function botBubbles() {
 const botCheck = () => botShow("現在感覺怎麼樣？", [
   ["好多了，繼續挑戰！", () => botShow("太棒了！送你一枚 🏅 勇氣徽章！", [["收下", closeBot]])],
   ["還是有點卡，換一招", () => pick([() => botGround(0), botBubbles])()],
+  ["給我一張策略卡", () => botShow("哪一種最像你現在？", CARD_CATEGORIES.map((c) => [`${c.icon} ${c.label}`, () => botCard(c.id)]))],
 ]);
 
 function closeBot() {
@@ -450,7 +506,7 @@ function resetIdle() {
   clearTimeout(idle);
   idle = setTimeout(() => {
     if (step !== 2 || $("#page-student").hidden || !$("#bot").hidden) return;
-    if (timer) return resetIdle();
+    if (timer || cardTimer) return resetIdle();
     botStart();
   }, 15000);
 }
