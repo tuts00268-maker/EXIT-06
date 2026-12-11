@@ -49,15 +49,15 @@ flowchart LR
     E -->|匿名紀錄| F[F 全班分析]
 ```
 
-預計技術：網頁（HTML／JavaScript）＋ Python 後端 ＋ AI 模型（暫定 Gemini）＋ Firebase Firestore，部署到 Vercel。
+使用技術：網頁（HTML／JavaScript）＋ Python 後端（Vercel）＋ Google Gemini ＋ Google 試算表。Gemini 連不上或被限流時，自動退回瀏覽器內的簡易規則，孩子不會看到錯誤。
 
 ## 目前進度
 - [x] skill 定義（`SKILL.md`）
-- [ ] 用 AI 模型實際測試
-- [ ] 串接 AI 模型與網頁
-- [ ] 整合 B～F 功能
-- [x] 網頁部署：https://exit-06.vercel.app/
-- [ ] 雲端資料庫
+- [x] 用 AI 模型實際測試（[20 句測試](test/README.md)，結果有限制，請見該說明）
+- [x] 串接 Gemini 與網頁（後端：`api/mood.py`）
+- [x] 整合 B～F 功能：https://exit-06.vercel.app/
+- [x] 雲端資料庫：匿名紀錄寫入 Google 試算表（`api/record.py`、`api/records.py`）
+- [ ] 學生試用與資料分析
 
 ## 檔案
 - `SKILL.md`：skill 本體
